@@ -18,6 +18,7 @@ import os
 import queue
 import secrets
 import sqlite3
+import sys
 import threading
 import time
 import uuid
@@ -36,9 +37,13 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import features
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-DB_FILE = os.path.join(DATA_DIR, "elderguard.db")
+# ELDERGUARD_DB is useful for isolated test databases; production keeps the
+# original location and all existing data.
+DB_FILE = os.environ.get("ELDERGUARD_DB") or os.path.join(DATA_DIR, "elderguard.db")
 STATE_FILE = os.path.join(DATA_DIR, "state.json")  # human-readable snapshot, not source of truth
 SECRET_FILE = os.path.join(DATA_DIR, "secret.key")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -294,6 +299,9 @@ def migrate_nullable_coords(conn, table: str, create_sql: str, columns: str) -> 
 def init_db() -> None:
     with db() as conn:
         conn.executescript(SCHEMA)
+        # Additive migrations only: existing users, medications and records are
+        # preserved. See features.py for the extended schema.
+        features.init_feature_schema(conn)
         ensure_column(conn, "facilities", "city", "TEXT NOT NULL DEFAULT ''")
         migrate_nullable_coords(
             conn,
@@ -380,6 +388,7 @@ def write_snapshot() -> None:
                 for table in (
                     "users", "relationships", "medications", "alerts",
                     "sos_events", "deliveries", "audit_logs", "notifications",
+                    "appointments", "medicine_stocks",
                 )
             }
         payload = {
@@ -706,6 +715,8 @@ def public_user(user: dict) -> dict:
         "phone": user["phone"],
         "role": user["role"],
         "city": user["city"],
+        "language": user.get("language") or "en",
+        "timezone": user.get("timezone") or "UTC",
     }
 
 
@@ -1060,13 +1071,7 @@ def list_medications(pid):
         rows = conn.execute(
             "SELECT * FROM medications WHERE patient_id=? AND active=1 ORDER BY schedule_time", (pid,)
         ).fetchall()
-        result = []
-        for row in rows:
-            item = row_dict(row)
-            event = today_event(conn, item["id"])
-            item["today_status"] = event["status"] if event else "scheduled"
-            item["today_due_at"] = event["due_at"] if event else None
-            result.append(item)
+        result = [features.serialize_medication(conn, row) for row in rows]
     return ok(medications=result)
 
 
@@ -1074,55 +1079,61 @@ def list_medications(pid):
 @login_required
 def add_medication(pid):
     body = request.get_json(silent=True) or {}
-    error = fields(body, ["name", "schedule_time"])
-    if error:
-        return fail(error)
-    try:
-        datetime.strptime(text(body["schedule_time"], 5), "%H:%M")
-    except ValueError:
-        return fail("Schedule time must use HH:MM (24-hour), e.g. 20:30.")
     with db() as conn:
         denied = access_or_403(conn, pid, manage=True)
         if denied:
             return denied
-        med = {
-            "id": new_id("med"),
-            "patient_id": pid,
-            "name": text(body["name"], 120),
-            "dose": text(body.get("dose"), 60),
-            "condition": text(body.get("condition"), 120),
-            "schedule_time": text(body["schedule_time"], 5),
-            "instructions": text(body.get("instructions"), 300),
-            "created_by": g.user["id"],
-            "active": 1,
-            "created_at": now_iso(),
-        }
+        try:
+            plan = features.build_medication(body, pid, g.user["id"])
+        except ValueError as exc:
+            return fail(str(exc))
+        med = {**plan, "id": new_id("med"), "created_at": now_iso()}
         conn.execute(
-            "INSERT INTO medications (id,patient_id,name,dose,condition,schedule_time,instructions,created_by,active,created_at) "
-            "VALUES (:id,:patient_id,:name,:dose,:condition,:schedule_time,:instructions,:created_by,:active,:created_at)",
+            "INSERT INTO medications (id,patient_id,name,dose,description,condition,schedule_time,"
+            "instructions,frequency,times_json,repeat_days,start_date,end_date,duration_days,"
+            "notification_type,created_by,active,created_at,updated_at) VALUES "
+            "(:id,:patient_id,:name,:dose,:description,:condition,:schedule_time,:instructions,"
+            ":frequency,:times_json,:repeat_days,:start_date,:end_date,:duration_days,"
+            ":notification_type,:created_by,:active,:created_at,:updated_at)",
             med,
         )
-        add_log(conn, pid, g.user["id"], "med_added", f"Medication '{med['name']}' scheduled for {med['schedule_time']}.")
+        add_log(conn, pid, g.user["id"], "med_added",
+                f"Medication '{med['name']}' scheduled with {med['frequency']} reminders.")
         notification = create_notification(
             conn,
             pid,
             "medication_added",
             "New medicine scheduled",
             f"{g.user['name']} added {med['name']}{(' ' + med['dose']) if med['dose'] else ''} at {med['schedule_time']}.",
-            {"medication_id": med["id"], "schedule_time": med["schedule_time"]},
+            {
+                "medication_id": med["id"],
+                "schedule_time": med["schedule_time"],
+                "frequency": med["frequency"],
+                "i18n": {
+                    "title_key": "notif_med_added_title",
+                    "body_key": "notif_med_added_body",
+                    "params": {"name": med["name"], "dose": med["dose"],
+                               "by": g.user["name"], "time": med["schedule_time"]},
+                },
+            },
+        )
+        stored = features.serialize_medication(
+            conn, conn.execute("SELECT * FROM medications WHERE id=?", (med["id"],)).fetchone()
         )
     event = {
         "patient_id": pid,
         "medication_id": med["id"],
         "name": med["name"],
         "schedule_time": med["schedule_time"],
+        "reminder_times": stored["reminder_times"],
         "dose": med["dose"],
         "added_by": g.user["name"],
         "notification_id": notification["id"],
     }
     for uid in stakeholder_ids_conn(pid):
         emit(uid, "MEDICATIONS_UPDATED", event)
-    return ok(medication=med, notification=notification)
+    return ok(medication=stored, notification=notification,
+              message="Medication scheduled.", message_key="success_medication_created")
 
 
 def stakeholder_ids_conn(pid: str) -> list[str]:
@@ -1155,6 +1166,7 @@ def acknowledge_medication(mid):
     action = body.get("action", "taken")
     if action not in ("taken", "snooze"):
         return fail("Action must be 'taken' or 'snooze'.")
+    refill_events = []
     with db() as conn:
         med = conn.execute("SELECT * FROM medications WHERE id=?", (mid,)).fetchone()
         if not med:
@@ -1181,6 +1193,9 @@ def acknowledge_medication(mid):
                 "VALUES (?,?,?,?, 'pending',NULL,NULL,?)",
                 (new_id("mev"), mid, pid, (datetime.now() + timedelta(minutes=10)).isoformat(timespec="seconds"), now_iso()),
             )
+        # Keep linked medicine stock in sync when a dose is actually taken.
+        if action == "taken":
+            refill_events = features.sync_stock_on_medication_taken(conn, mid)
         add_log(conn, pid, g.user["id"], "med_taken" if action == "taken" else "med_snoozed",
                 f"{g.user['name']} marked '{med['name']}' as {action}.")
         result = {
@@ -1191,6 +1206,8 @@ def acknowledge_medication(mid):
         }
     for uid in stakeholder_ids_conn(pid):
         emit(uid, "MEDICATION_ACKNOWLEDGED", result)
+        for event_data in refill_events:
+            emit(uid, event_data["type"], event_data)
     return ok(result=result)
 
 
@@ -1692,59 +1709,28 @@ def events():
 
 
 def scheduler_worker():
+    """Single server-side tick for doses, appointment reminders and refills.
+
+    All work is committed before any realtime event is emitted. Every job is
+    de-duplicated in SQLite, so a delayed or replayed tick cannot create two
+    reminders for the same dose, appointment lead time or stock alert.
+    """
     while True:
         try:
-            now = datetime.now()
-            today = now.strftime("%Y-%m-%d")
-            notifications = []
             with db() as conn:
-                meds = conn.execute("SELECT * FROM medications WHERE active=1").fetchall()
-                for med in meds:
-                    hh, mm = [int(x) for x in med["schedule_time"].split(":")]
-                    due = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
-                    if now < due:
-                        continue
-                    existing = conn.execute(
-                        "SELECT 1 FROM medication_events WHERE medication_id=? AND substr(due_at,1,10)=? AND status IN ('pending','taken','snoozed')",
-                        (med["id"], today),
-                    ).fetchone()
-                    if existing:
-                        continue
-                    conn.execute(
-                        "INSERT INTO medication_events (id,medication_id,patient_id,due_at,status,created_at) "
-                        "VALUES (?,?,?,?,'pending',?)",
-                        (new_id("mev"), med["id"], med["patient_id"], due.isoformat(timespec="seconds"), now_iso()),
-                    )
-                    payload = {
-                        "medication_id": med["id"],
-                        "name": med["name"],
-                        "dose": med["dose"],
-                        "due_at": due.isoformat(timespec="seconds"),
-                        "patient_id": med["patient_id"],
-                    }
-                    recipients = stakeholder_ids(conn, med["patient_id"])
-                    notification_ids = []
-                    for uid in recipients:
-                        is_patient = uid == med["patient_id"]
-                        note = create_notification(
-                            conn,
-                            uid,
-                            "medication_due",
-                            "Time for your medicine" if is_patient else "Medication due",
-                            f"{med['name']}{(' ' + med['dose']) if med['dose'] else ''} is due now.",
-                            payload,
-                        )
-                        notification_ids.append(note["id"])
-                    notifications.append((recipients, payload, notification_ids))
-                    add_log(conn, med["patient_id"], None, "med_due", f"Dose due: {med['name']}.")
-                # Mark doses older than 2 hours as missed.
-                conn.execute(
-                    "UPDATE medication_events SET status='missed' WHERE status='pending' AND due_at < ?",
-                    ((now - timedelta(hours=2)).isoformat(timespec="seconds"),),
-                )
-            for recipients, payload, notification_ids in notifications:
+                dose_notifications = features.run_medication_scheduler(conn, app.logger)
+                appointment_events = features.run_appointment_scheduler(conn, app.logger)
+                refill_events = features.run_refill_scheduler(conn, app.logger)
+            for recipients, payload, notification_ids in dose_notifications:
                 for index, uid in enumerate(recipients):
                     emit(uid, "MEDICATION_DUE", {**payload, "notification_id": notification_ids[index]})
+            # Appointment/refill reminders are emitted by the feature helpers
+            # themselves (they know the exact recipient set). Completion is a
+            # pure status change, so only broadcast that one here.
+            for event_data in appointment_events:
+                if event_data["type"] == "APPOINTMENT_COMPLETED":
+                    for uid in stakeholder_ids_conn(event_data["patient_id"]):
+                        emit(uid, event_data["type"], event_data)
         except Exception as exc:  # pragma: no cover - worker must not die
             app.logger.warning("Scheduler error: %s", exc)
         time.sleep(30)
@@ -1806,8 +1792,14 @@ def delivery_worker():
         time.sleep(30)
 
 
-threading.Thread(target=scheduler_worker, daemon=True, name="dose-scheduler").start()
-threading.Thread(target=delivery_worker, daemon=True, name="delivery-worker").start()
+# Extended API blueprint (medication plans, appointments, stock, preferences).
+# The module reads helpers from this module at call time, avoiding an import
+# cycle while keeping all routes on the same Flask app/session/CSRF model.
+features.register_features(app, sys.modules[__name__])
+
+if os.environ.get("ELDERGUARD_NO_WORKERS", "").lower() not in ("1", "true", "yes"):
+    threading.Thread(target=scheduler_worker, daemon=True, name="dose-scheduler").start()
+    threading.Thread(target=delivery_worker, daemon=True, name="delivery-worker").start()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5000"))
