@@ -139,6 +139,45 @@ class FeatureTestCase(unittest.TestCase):
             f"/api/patients/{self.pid}/medications/history").get_json()["events"]
         self.assertFalse(any(row["id"] == event_id for row in remaining))
 
+    def test_clear_medication_history(self):
+        for name in ("Vitamin A", "Vitamin B"):
+            med_res = self.patient["client"].post(
+                f"/api/patients/{self.pid}/medications",
+                json={"name": name, "dose": "1 capsule", "schedule_time": "09:00"},
+            )
+            med_id = med_res.get_json()["medication"]["id"]
+            self.patient["client"].post(
+                f"/api/medications/{med_id}/acknowledge", json={"action": "taken"}
+            )
+        events = self.patient["client"].get(
+            f"/api/patients/{self.pid}/medications/history").get_json()["events"]
+        self.assertGreaterEqual(len(events), 2)
+
+        denied = self.other["client"].delete(
+            f"/api/patients/{self.pid}/medications/history")
+        self.assertEqual(denied.status_code, 403)
+
+        cleared = self.patient["client"].delete(
+            f"/api/patients/{self.pid}/medications/history")
+        self.assertEqual(cleared.status_code, 200, cleared.get_data(as_text=True))
+        body = cleared.get_json()
+        self.assertEqual(body["message_key"], "success_history_cleared")
+        self.assertGreaterEqual(body["cleared"], 2)
+        remaining = self.patient["client"].get(
+            f"/api/patients/{self.pid}/medications/history").get_json()["events"]
+        self.assertEqual(remaining, [])
+        meds = self.patient["client"].get(
+            f"/api/patients/{self.pid}/medications").get_json()["medications"]
+        self.assertEqual(len(meds), 2)
+
+        # An authorized caregiver can clear a later episode too.
+        self.patient["client"].post(
+            f"/api/medications/{meds[0]['id']}/acknowledge", json={"action": "taken"}
+        )
+        recleared = self.caregiver["client"].delete(
+            f"/api/patients/{self.pid}/medications/history")
+        self.assertEqual(recleared.status_code, 200)
+
     def test_medication_scheduler_dedupe_stop_and_missed(self):
         now = datetime.now(timezone.utc)
         soon = (now - timedelta(minutes=1)).strftime("%H:%M")

@@ -297,7 +297,10 @@
             <div id="eg-upcoming-list" class="space-y-2"></div>
           </div>
           <div class="card">
-            <div class="card-head"><h2><span data-i18n="history">${esc(t('history'))}</span></h2></div>
+            <div class="card-head">
+              <h2><span data-i18n="history">${esc(t('history'))}</span></h2>
+              ${canManage() ? `<button onclick="egClearHistory()" class="btn btn-secondary text-[10px] px-2 py-1 eg-danger" data-i18n="clear_all">${esc(t('clear_all'))}</button>` : ''}
+            </div>
             <div id="eg-history-list" class="space-y-1 text-sm"></div>
           </div>
         </div>
@@ -580,6 +583,15 @@
     if (!window.confirm(t('delete') + '?')) return;
     try {
       const res = await apiFeature(`/api/medication-history/${id}`, { method: 'DELETE' });
+      showToast(messageOf(res), '', 'success');
+      await refresh();
+    } catch (err) { showToast(t('error'), err.message, 'warning'); }
+  };
+
+  window.egClearHistory = async function () {
+    if (!window.confirm(t('clear_history_confirm'))) return;
+    try {
+      const res = await apiFeature(`/api/patients/${pid()}/medications/history`, { method: 'DELETE' });
       showToast(messageOf(res), '', 'success');
       await refresh();
     } catch (err) { showToast(t('error'), err.message, 'warning'); }

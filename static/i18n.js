@@ -29,8 +29,6 @@
       not_set: 'Not set', loading: 'Loading…', error: 'Something went wrong',
       success: 'Saved successfully',
       care_plan: 'Care plan', health_tools: 'Health tools',
-      care_support: 'Care support',
-      care_support_help: 'Medicines, visits and refills stay together in one calm place.',
 
       caregiver_workspace: 'Caregiver workspace', caregiver_dashboard: 'Your care dashboard',
       caregiver_sub: 'Plan medicines, appointments and refills in one calm place.',
@@ -70,6 +68,7 @@
       delete_medication: 'Delete medication', med_details: 'Medication details',
       upcoming_doses: 'Upcoming doses', history: 'Medication history',
       no_upcoming: 'No upcoming doses.', no_history: 'No medication history yet.',
+      clear_all: 'Clear all', clear_history_confirm: 'Clear all medication history? This cannot be undone.',
       reminder_times_help: 'Choose the exact times this medicine should be taken.',
       repeat_help: 'Leave all days selected for every day.',
       linked_medication: 'Link to medication', taken_count: 'Taken',
@@ -132,6 +131,7 @@
       success_stock_refilled: 'Stock quantity updated.',
       success_stock_deleted: 'Stock entry removed.',
       success_history_deleted: 'Medication history entry removed.',
+      success_history_cleared: 'Medication history cleared.',
       error_generic: 'Please check the information and try again.',
       error_unauthorized: 'You are not authorized for this patient.',
       error_not_found: 'Record not found.',
@@ -158,8 +158,6 @@
       not_set: 'নির্ধারিত নেই', loading: 'লোড হচ্ছে…', error: 'কিছু ভুল হয়েছে',
       success: 'সফলভাবে সংরক্ষিত',
       care_plan: 'যত্ন পরিকল্পনা', health_tools: 'স্বাস্থ্য সরঞ্জাম',
-      care_support: 'যত্ন সহায়তা',
-      care_support_help: 'ওষুধ, সাক্ষাৎ এবং রিফিল এক শান্ত জায়গায় থাকে।',
 
       caregiver_workspace: 'যত্নশীলের কর্মক্ষেত্র', caregiver_dashboard: 'আপনার যত্ন ড্যাশবোর্ড',
       caregiver_sub: 'ওষুধ, অ্যাপয়েন্টমেন্ট এবং রিফিল এক জায়গায় পরিকল্পনা করুন।',
@@ -199,6 +197,7 @@
       delete_medication: 'ওষুধ মুছুন', med_details: 'ওষুধের বিবরণ',
       upcoming_doses: 'আগামী ডোজ', history: 'ওষুধের ইতিহাস',
       no_upcoming: 'কোনো আগামী ডোজ নেই।', no_history: 'এখনো ওষুধের ইতিহাস নেই।',
+      clear_all: 'সব মুছুন', clear_history_confirm: 'সম্পূর্ণ ওষুধের ইতিহাস মুছে ফেলবেন? এটি ফিরিয়ে আনা যাবে না।',
       reminder_times_help: 'ওষুধটি কখন খেতে হবে তার নির্দিষ্ট সময় বেছে নিন।',
       repeat_help: 'প্রতিদিনের জন্য সব দিন নির্বাচিত রাখুন।',
       linked_medication: 'ওষুধের সাথে সংযোগ', taken_count: 'খাওয়া হয়েছে',
@@ -261,6 +260,7 @@
       success_stock_refilled: 'মজুদের পরিমাণ আপডেট হয়েছে।',
       success_stock_deleted: 'মজুদ এন্ট্রি মুছে ফেলা হয়েছে।',
       success_history_deleted: 'ওষুধের ইতিহাস এন্ট্রি মুছে ফেলা হয়েছে।',
+      success_history_cleared: 'ওষুধের ইতিহাস মুছে ফেলা হয়েছে।',
       error_generic: 'তথ্য পর্যালোচনা করে আবার চেষ্টা করুন।',
       error_unauthorized: 'আপনি এই রোগীর জন্য অনুমোদিত নন।',
       error_not_found: 'রেকর্ড পাওয়া যায়নি।',
@@ -287,8 +287,6 @@
       not_set: 'सेट नहीं', loading: 'लोड हो रहा है…', error: 'कुछ गलत हो गया',
       success: 'सफलतापूर्वक सहेजा गया',
       care_plan: 'देखभाल योजना', health_tools: 'स्वास्थ्य उपकरण',
-      care_support: 'देखभाल सहायता',
-      care_support_help: 'दवाएँ, मुलाकातें और रिफिल एक शांत जगह पर रहती हैं।',
 
       caregiver_workspace: 'देखभालकर्ता कार्यक्षेत्र', caregiver_dashboard: 'आपका देखभाल डैशबोर्ड',
       caregiver_sub: 'दवाएँ, अपॉइंटमेंट और रिफ़िल एक ही जगह से देखें।',
@@ -328,6 +326,7 @@
       delete_medication: 'दवा हटाएँ', med_details: 'दवा विवरण',
       upcoming_doses: 'आगामी खुराक', history: 'दवा इतिहास',
       no_upcoming: 'कोई आगामी खुराक नहीं है।', no_history: 'अभी दवा इतिहास नहीं है।',
+      clear_all: 'सभी हटाएँ', clear_history_confirm: 'पूरा दवा इतिहास हटाएँ? इसे वापस नहीं लाया जा सकता।',
       reminder_times_help: 'दवा लेने के सटीक समय चुनें।',
       repeat_help: 'हर दिन के लिए सभी दिन चुने रखें।',
       linked_medication: 'दवा से जोड़ें', taken_count: 'ली गई',
@@ -390,6 +389,7 @@
       success_stock_refilled: 'स्टॉक मात्रा अपडेट हो गई।',
       success_stock_deleted: 'स्टॉक entry हटाई गई।',
       success_history_deleted: 'दवा इतिहास प्रविष्टि हटाई गई।',
+      success_history_cleared: 'दवा इतिहास साफ़ हो गया।',
       error_generic: 'जानकारी जाँचें और फिर से कोशिश करें।',
       error_unauthorized: 'आप इस मरीज़ के लिए अधिकृत नहीं हैं।',
       error_not_found: 'रिकॉर्ड नहीं मिला।',
@@ -557,6 +557,12 @@
       });
       scope.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+      });
+      scope.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = t(el.getAttribute('data-i18n-title'));
+      });
+      scope.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria-label')));
       });
       if (scope === document) {
         // Remember the English source on first translation. Without this, a

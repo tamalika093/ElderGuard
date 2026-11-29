@@ -935,6 +935,30 @@ def delete_medication_history(eid):
     return _ok(message="History entry removed.", message_key="success_history_deleted")
 
 
+@bp.delete("/api/patients/<pid>/medications/history")
+@_login_required
+def clear_medication_history(pid):
+    with core.db() as conn:
+        denied = core.access_or_403(conn, pid, manage=True)
+        if denied:
+            return denied
+        count = conn.execute(
+            "SELECT COUNT(*) AS n FROM medication_events WHERE patient_id=?", (pid,)
+        ).fetchone()["n"]
+        if not count:
+            return _ok(message="No medication history to clear.",
+                       message_key="success_history_cleared", cleared=0)
+        conn.execute("DELETE FROM medication_events WHERE patient_id=?", (pid,))
+        core.add_log(
+            conn, pid, g.user["id"], "med_history_cleared",
+            f"Cleared {count} medication history entries.",
+        )
+        for uid in recipients_for(conn, pid):
+            emit(uid, "MEDICATIONS_UPDATED", {"patient_id": pid, "cleared": True})
+    return _ok(message="Medication history cleared.",
+               message_key="success_history_cleared", cleared=count)
+
+
 @bp.get("/api/patients/<pid>/medications/upcoming")
 @_login_required
 def medication_upcoming(pid):

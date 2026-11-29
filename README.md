@@ -111,8 +111,8 @@ The **Medicines** tab extends the original schedule without breaking old records
 - continuous use, a fixed end date, or a number of days;
 - optional description/purpose, instructions and notification type
   (in-app, push where supported, alarm/sound where supported);
-- edit, delete, upcoming-dose preview and medication history; caregivers and
-  patients can remove individual history entries.
+- edit, delete, upcoming-dose preview and medication history; patients and
+  authorized caregivers can remove one entry or clear the whole history.
 
 The scheduler backfills a short window, marks missed doses, respects the plan's
 start/end dates and repeat days, and uses a deduplication table so a restarted
@@ -243,6 +243,7 @@ and columns are added. The original database is never mutated by the test suite.
 | PUT/DELETE | `/api/medications/<id>` | Edit / deactivate an enhanced medication plan |
 | GET | `/api/patients/<pid>/medications/upcoming`, `/medications/history` | Upcoming doses and due-dose history |
 | DELETE | `/api/medication-history/<id>` | Remove one medication history entry |
+| DELETE | `/api/patients/<pid>/medications/history` | Clear all medication history for a patient |
 | GET/POST | `/api/patients/<pid>/appointments` | Doctor appointments |
 | PUT | `/api/appointments/<id>` | Edit an appointment |
 | POST | `/api/appointments/<id>/cancel` | Cancel an appointment |

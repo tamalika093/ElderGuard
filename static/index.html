@@ -88,6 +88,7 @@
       transition: .18s ease;
     }
     .header-icon:hover { transform: translateY(-1px); border-color: #93c5fd; background: #eff6ff; }
+    .bell-icon { width: 1.15rem; height: 1.15rem; }
     .notif-dot {
       display: inline-block; width: .55rem; height: .55rem; border-radius: 999px;
       background: var(--brand-bright); box-shadow: 0 0 0 3px rgba(59,130,246,.14);
@@ -140,11 +141,6 @@
     .side-nav button.active::after {
       content: ''; width: 6px; height: 6px; border-radius: 999px;
       margin-left: auto; background: var(--brand-bright);
-    }
-    .side-support {
-      margin-top: 18px; padding: 14px; border-radius: 16px;
-      background: linear-gradient(150deg, #eff6ff, #eef2ff);
-      border: 1px solid #bfdbfe;
     }
     .app-main { min-width: 0; }
     .app-stack { display: grid; gap: 20px; }
@@ -373,8 +369,12 @@
           <span id="conn-text">Connecting</span>
         </span>
         <button id="calendar-toggle" onclick="egToggleCalendar()" class="icon-button" aria-expanded="false" aria-controls="calendar-dropdown" data-i18n="calendar">Calendar</button>
-        <button onclick="toggleNotifications()" class="header-icon relative" title="Notifications" aria-label="Notifications">
-          <span class="notif-dot" aria-hidden="true"></span><span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold grid place-items-center">0</span>
+        <button onclick="toggleNotifications()" class="header-icon relative" title="Notifications" aria-label="Notifications" data-i18n-title="notifications" data-i18n-aria-label="notifications">
+          <svg class="bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10 21h4" />
+          </svg>
+          <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold grid place-items-center">0</span>
         </button>
         <button onclick="openProfileModal()" class="header-account" title="View profile">
           <span id="header-avatar" class="avatar">EG</span>
@@ -448,10 +448,6 @@
           <span data-i18n="stock">Medicine stock</span>
         </button>
       </nav>
-      <div class="side-support">
-        <p class="text-xs font-extrabold text-blue-800" data-i18n="care_support">Care support</p>
-        <p class="text-[11px] text-slate-600 mt-1 leading-relaxed" data-i18n="care_support_help">Medicines, visits and refills stay together in one calm place.</p>
-      </div>
     </aside>
 
     <main class="app-main">
@@ -1510,7 +1506,6 @@ function setupSSE() {
     if (payload.type === 'MEDICATIONS_UPDATED' && isPatient && data.added_by !== state.user.name) {
       const detail = `${data.name || 'Medicine'}${data.dose ? ' ' + data.dose : ''} at ${data.schedule_time || 'its scheduled time'}`;
       playChime();
-      speak(`New medicine added: ${detail}`);
       showToast('New medicine scheduled', `${data.added_by || 'Your caregiver'} added ${detail}.`, 'success');
       desktopNotify('New medicine scheduled', detail);
     }
