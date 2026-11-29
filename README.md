@@ -111,7 +111,8 @@ The **Medicines** tab extends the original schedule without breaking old records
 - continuous use, a fixed end date, or a number of days;
 - optional description/purpose, instructions and notification type
   (in-app, push where supported, alarm/sound where supported);
-- edit, delete, upcoming-dose preview and medication history.
+- edit, delete, upcoming-dose preview and medication history; caregivers and
+  patients can remove individual history entries.
 
 The scheduler backfills a short window, marks missed doses, respects the plan's
 start/end dates and repeat days, and uses a deduplication table so a restarted
@@ -123,8 +124,8 @@ original 10-minute behaviour.
 - Add, edit, cancel and delete doctor appointments with hospital/clinic, date,
   time, reason and notes.
 - Times are stored in UTC and displayed in the user's saved IANA time zone.
-- A month grid combines appointments with due medication history. Select a day
-  to see its items.
+- A month grid in the top-bar Calendar dropdown combines appointments with due
+  medication history. Select a day to see its items; no separate calendar page.
 - Background jobs create one 24-hour reminder and one 1-hour reminder per
   appointment; completed/cancelled appointments stop future reminders.
 
@@ -144,7 +145,9 @@ translated; medicine names, appointment notes and other user-entered content are
 never rewritten. The selected language is stored on the user record via
 `PUT /api/me/preferences`, so it survives logout/login in addition to the local
 browser value. The browser's IANA time zone is saved with it and controls how
-appointment and medication times are displayed.
+appointment and medication times are displayed. SOS spoken prompts use a
+Bengali (`bn-BD`) or Hindi (`hi-IN`) browser voice when the selected language is
+Bengali or Hindi; availability depends on voices installed in the browser/device.
 
 ### Instant alerts
 
@@ -234,6 +237,7 @@ and columns are added. The original database is never mutated by the test suite.
 | POST | `/api/medications/<id>/acknowledge` | Taken / snooze (also decrements linked stock) |
 | PUT/DELETE | `/api/medications/<id>` | Edit / deactivate an enhanced medication plan |
 | GET | `/api/patients/<pid>/medications/upcoming`, `/medications/history` | Upcoming doses and due-dose history |
+| DELETE | `/api/medication-history/<id>` | Remove one medication history entry |
 | GET/POST | `/api/patients/<pid>/appointments` | Doctor appointments |
 | PUT | `/api/appointments/<id>` | Edit an appointment |
 | POST | `/api/appointments/<id>/cancel` | Cancel an appointment |

@@ -117,6 +117,28 @@ class FeatureTestCase(unittest.TestCase):
         listed = self.patient["client"].get(f"/api/patients/{self.pid}/medications").get_json()
         self.assertEqual(listed["medications"], [])
 
+    def test_delete_medication_history_entry(self):
+        med_res = self.patient["client"].post(
+            f"/api/patients/{self.pid}/medications",
+            json={"name": "Vitamin D", "dose": "1 capsule", "schedule_time": "09:00"},
+        )
+        med_id = med_res.get_json()["medication"]["id"]
+        self.patient["client"].post(
+            f"/api/medications/{med_id}/acknowledge", json={"action": "taken"})
+        events = self.patient["client"].get(
+            f"/api/patients/{self.pid}/medications/history").get_json()["events"]
+        self.assertTrue(events)
+        event_id = events[0]["id"]
+
+        denied = self.other["client"].delete(f"/api/medication-history/{event_id}")
+        self.assertEqual(denied.status_code, 403)
+
+        deleted = self.patient["client"].delete(f"/api/medication-history/{event_id}")
+        self.assertEqual(deleted.status_code, 200)
+        remaining = self.patient["client"].get(
+            f"/api/patients/{self.pid}/medications/history").get_json()["events"]
+        self.assertFalse(any(row["id"] == event_id for row in remaining))
+
     def test_medication_scheduler_dedupe_stop_and_missed(self):
         now = datetime.now(timezone.utc)
         soon = (now - timedelta(minutes=1)).strftime("%H:%M")

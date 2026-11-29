@@ -913,6 +913,28 @@ def medication_history(pid):
     return _ok(events=[core.row_dict(r) for r in rows])
 
 
+@bp.delete("/api/medication-history/<eid>")
+@_login_required
+def delete_medication_history(eid):
+    with core.db() as conn:
+        row = conn.execute(
+            "SELECT * FROM medication_events WHERE id=?", (eid,)
+        ).fetchone()
+        if not row:
+            return _fail("History entry not found.", 404)
+        denied = core.access_or_403(conn, row["patient_id"], manage=True)
+        if denied:
+            return denied
+        conn.execute("DELETE FROM medication_events WHERE id=?", (eid,))
+        core.add_log(
+            conn, row["patient_id"], g.user["id"], "med_history_deleted",
+            "Removed a medication history entry.",
+        )
+        for uid in recipients_for(conn, row["patient_id"]):
+            emit(uid, "MEDICATIONS_UPDATED", {"patient_id": row["patient_id"]})
+    return _ok(message="History entry removed.", message_key="success_history_deleted")
+
+
 @bp.get("/api/patients/<pid>/medications/upcoming")
 @_login_required
 def medication_upcoming(pid):

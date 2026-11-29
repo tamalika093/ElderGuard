@@ -77,13 +77,13 @@
       @media (min-width: 881px) { .eg-tabs { display:none; } }
       .eg-tab { flex:0 0 auto; padding:.55rem 1rem; border-radius:12px; font-weight:800;
         font-size:.86rem; color:var(--muted); background:transparent; border:1px solid transparent; }
-      .eg-tab.active { color:var(--brand-dark); background:#ecfdf5; border-color:#c6f0e5; }
+      .eg-tab.active { color:var(--brand-dark); background:#eff6ff; border-color:#bfdbfe; }
       .eg-grid { display:grid; gap:1.15rem; }
       @media (min-width: 900px) { .eg-grid.two { grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); } }
       .eg-day { min-height:5.4rem; border:1px solid var(--line); border-radius:14px; padding:.55rem;
         background:#fff; text-align:left; font-size:.8rem; transition:transform .15s, border-color .15s, box-shadow .15s; }
-      .eg-day:hover { border-color:#99f6e4; transform:translateY(-1px); box-shadow:0 8px 18px rgba(23,36,59,.06); }
-      .eg-day.selected { border-color:var(--brand-bright); box-shadow:inset 0 0 0 2px rgba(20,184,166,.18); }
+      .eg-day:hover { border-color:#93c5fd; transform:translateY(-1px); box-shadow:0 8px 18px rgba(23,36,59,.06); }
+      .eg-day.selected { border-color:var(--brand-bright); box-shadow:inset 0 0 0 2px rgba(59,130,246,.18); }
       .eg-dot { display:inline-block; width:.5rem; height:.5rem; border-radius:9999px; margin-right:.22rem; }
       .eg-empty { padding:1rem; border:1px dashed #cbd5e1; border-radius:14px;
         background:linear-gradient(180deg,#f8fafc,#fff); color:var(--muted); font-size:.88rem; }
@@ -96,9 +96,6 @@
       .eg-inline { display:flex; flex-wrap:wrap; gap:.45rem; }
       .eg-check { display:inline-flex; align-items:center; gap:.32rem; padding:.4rem .6rem;
         border:1px solid var(--line); border-radius:10px; font-size:.8rem; background:#fff; }
-      .eg-row-icon { width:36px; height:36px; flex:0 0 auto; border-radius:12px; display:grid;
-        place-items:center; font-size:.6rem; font-weight:850; letter-spacing:.035em; color:var(--brand-dark);
-        background:linear-gradient(145deg,#ecfdf5,#eef2ff); border:1px solid #ccfbf1; }
       .eg-date-badge { min-width:56px; text-align:center; border-radius:14px; padding:.5rem .35rem;
         background:#eef2ff; border:1px solid #c7d2fe; color:#4338ca; }
       .eg-danger { color:#e11d48; } .eg-success { color:var(--brand-dark); }
@@ -120,15 +117,14 @@
 
   function tabsHtml() {
     const tabs = [
-      ['overview', 'overview', '01'], ['medicines', 'medicines', '02'],
-      ['appointments', 'appointments', '03'], ['calendar', 'calendar', '04'],
-      ['stock', 'stock', '05']
+      ['overview', 'overview'], ['medicines', 'medicines'],
+      ['appointments', 'appointments'], ['stock', 'stock']
     ];
     return `<nav id="eg-feature-tabs" class="eg-tabs hidden" aria-label="${esc(t('overview'))}">
-      ${tabs.map(([key, label, icon]) => `
+      ${tabs.map(([key, label]) => `
         <button type="button" class="eg-tab ${F.tab === key ? 'active' : ''}"
           data-eg-tab="${key}" onclick="egTab('${key}')">
-          <span class="nav-glyph" aria-hidden="true">${icon}</span> <span data-i18n="${label}">${esc(t(label))}</span>
+           <span data-i18n="${label}">${esc(t(label))}</span>
         </button>`).join('')}
     </nav>`;
   }
@@ -161,7 +157,7 @@
             </select></div>
           <div><label class="eg-label">${esc(t('reminder_times'))}</label>
             <div id="eg-med-times" class="space-y-2"></div>
-            <button type="button" onclick="egAddTime()" class="text-emerald-700 text-sm font-bold mt-1">
+            <button type="button" onclick="egAddTime()" class="text-blue-700 text-sm font-bold mt-1">
               + ${esc(t('add_time'))}</button>
             <p class="text-[11px] text-slate-500">${esc(t('reminder_times_help'))}</p></div>
           <div><label class="eg-label">${esc(t('repeat_days'))}</label>
@@ -271,7 +267,7 @@
     if (panel === 'medicines') return `
       <div class="card">
         <div class="card-head">
-          <h2><span class="card-icon">Rx</span><span data-i18n="med_details">${esc(t('med_details'))}</span></h2>
+          <h2><span data-i18n="med_details">${esc(t('med_details'))}</span></h2>
           <button onclick="egToggleMedForm()" class="card-action">+ <span data-i18n="add">${esc(t('add'))}</span></button>
         </div>
         <div id="eg-med-form-wrap" class="hidden eg-form-section">${medFormHtml()}</div>
@@ -279,18 +275,18 @@
       <div class="eg-grid two">
         <div class="card">
           <div class="card-head">
-            <h2><span class="card-icon">Rx</span><span data-i18n="medicines">${esc(t('medicines'))}</span></h2>
+            <h2><span data-i18n="medicines">${esc(t('medicines'))}</span></h2>
             <span class="text-xs text-slate-500" data-i18n="todays_meds">${esc(t('todays_meds'))}</span>
           </div>
           <div id="eg-med-list" class="space-y-3"></div>
         </div>
         <div class="app-stack">
           <div class="card">
-            <div class="card-head"><h2><span class="card-icon">DUE</span><span data-i18n="upcoming_doses">${esc(t('upcoming_doses'))}</span></h2></div>
+            <div class="card-head"><h2><span data-i18n="upcoming_doses">${esc(t('upcoming_doses'))}</span></h2></div>
             <div id="eg-upcoming-list" class="space-y-2"></div>
           </div>
           <div class="card">
-            <div class="card-head"><h2><span class="card-icon">LOG</span><span data-i18n="history">${esc(t('history'))}</span></h2></div>
+            <div class="card-head"><h2><span data-i18n="history">${esc(t('history'))}</span></h2></div>
             <div id="eg-history-list" class="space-y-1 text-sm"></div>
           </div>
         </div>
@@ -298,7 +294,7 @@
     if (panel === 'appointments') return `
       <div class="card">
         <div class="card-head">
-          <h2><span class="card-icon">APPT</span><span data-i18n="appt_section">${esc(t('appt_section'))}</span></h2>
+          <h2><span data-i18n="appt_section">${esc(t('appt_section'))}</span></h2>
           <button onclick="egToggleApptForm()" class="card-action">+ <span data-i18n="add">${esc(t('add'))}</span></button>
         </div>
         <div id="eg-appt-form-wrap" class="hidden eg-form-section">${apptFormHtml()}</div>
@@ -306,58 +302,34 @@
       <div class="eg-grid two">
         <div class="card">
           <div class="card-head">
-            <h2><span class="card-icon">CAL</span><span data-i18n="upcoming_appointments">${esc(t('upcoming_appointments'))}</span></h2>
-            <span id="eg-appt-count" class="pill bg-emerald-50 border border-emerald-200 text-emerald-700">0</span>
+            <h2><span data-i18n="upcoming_appointments">${esc(t('upcoming_appointments'))}</span></h2>
+            <span id="eg-appt-count" class="pill bg-blue-50 border border-blue-200 text-blue-700">0</span>
           </div>
           <div id="eg-appt-upcoming" class="space-y-3"></div>
         </div>
         <div class="app-stack">
           <div class="card">
-            <div class="card-head"><h2><span class="card-icon">OK</span><span data-i18n="completed_appointments">${esc(t('completed_appointments'))}</span></h2></div>
+            <div class="card-head"><h2><span data-i18n="completed_appointments">${esc(t('completed_appointments'))}</span></h2></div>
             <div id="eg-appt-completed" class="space-y-2"></div>
           </div>
           <div class="card">
-            <div class="card-head"><h2><span class="card-icon">OFF</span><span data-i18n="cancelled_appointments">${esc(t('cancelled_appointments'))}</span></h2></div>
+            <div class="card-head"><h2><span data-i18n="cancelled_appointments">${esc(t('cancelled_appointments'))}</span></h2></div>
             <div id="eg-appt-cancelled" class="space-y-2"></div>
           </div>
         </div>
-      </div>`;
-    if (panel === 'calendar') return `
-      <div class="card">
-        <div class="card-head">
-          <h2><span class="card-icon">CAL</span><span data-i18n="calendar_section">${esc(t('calendar_section'))}</span></h2>
-          <div class="flex gap-2">
-            <button onclick="egMonth(-1)" class="btn btn-secondary">← <span data-i18n="previous">${esc(t('previous'))}</span></button>
-            <button onclick="egMonth(0)" class="btn btn-secondary" data-i18n="today">${esc(t('today'))}</button>
-            <button onclick="egMonth(1)" class="btn btn-secondary"><span data-i18n="next">${esc(t('next'))}</span> →</button>
-          </div>
-        </div>
-        <p id="eg-calendar-month" class="font-extrabold text-lg mb-3"></p>
-        <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-1 text-center text-[10px] font-extrabold uppercase text-slate-400">
-          ${['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map(key =>
-            `<span data-i18n="${key}">${esc(t(key))}</span>`).join('')}
-        </div>
-        <div id="eg-calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
-      </div>
-      <div class="card">
-        <div class="card-head">
-          <h2><span class="card-icon">DATE</span><span data-i18n="selected_date">${esc(t('selected_date'))}</span></h2>
-          <span id="eg-selected-date" class="text-sm font-extrabold text-emerald-700"></span>
-        </div>
-        <div id="eg-calendar-details" class="space-y-2"></div>
       </div>`;
     return `
       <div id="eg-low-banner" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 font-bold text-amber-900"></div>
       <div class="card">
         <div class="card-head">
-          <h2><span class="card-icon">BOX</span><span data-i18n="stock_section">${esc(t('stock_section'))}</span></h2>
+          <h2><span data-i18n="stock_section">${esc(t('stock_section'))}</span></h2>
           <button onclick="egToggleStockForm()" class="card-action">+ <span data-i18n="add">${esc(t('add'))}</span></button>
         </div>
         <div id="eg-stock-form-wrap" class="hidden eg-form-section">${stockFormHtml()}</div>
       </div>
       <div class="card">
         <div class="card-head">
-          <h2><span class="card-icon">BOX</span><span data-i18n="stock">${esc(t('stock'))}</span></h2>
+          <h2><span data-i18n="stock">${esc(t('stock'))}</span></h2>
           <span id="eg-stock-count" class="pill bg-slate-100 border border-slate-300 text-slate-700">0</span>
         </div>
         <div id="eg-stock-list" class="space-y-3"></div>
@@ -380,7 +352,7 @@
     // role in the DOM at a time. Otherwise getElementById() resolves to a
     // hidden panel and the visible role shows stale placeholder content.
     ['patient', 'caregiver'].forEach(role => {
-      ['medicines', 'appointments', 'calendar', 'stock'].forEach(panel => {
+      ['medicines', 'appointments', 'stock'].forEach(panel => {
         const node = $(`eg-panel-${role}-${panel}`);
         if (node) {
           node.innerHTML = panelHtml(panel);
@@ -417,7 +389,7 @@
       overview.className = 'app-stack';
       Array.from(section.children).slice(1).forEach(child => overview.appendChild(child));
       section.appendChild(overview);
-      ['medicines', 'appointments', 'calendar', 'stock'].forEach(panel => {
+      ['medicines', 'appointments', 'stock'].forEach(panel => {
         const node = document.createElement('div');
         node.id = `eg-panel-${role}-${panel}`;
         node.className = 'hidden app-stack';
@@ -448,12 +420,11 @@
     ['patient', 'caregiver'].forEach(role => {
       const overview = $(`eg-overview-${role}`);
       if (overview) overview.classList.toggle('hidden', tab !== 'overview');
-      ['medicines', 'appointments', 'calendar', 'stock'].forEach(panel => {
+      ['medicines', 'appointments', 'stock'].forEach(panel => {
         const node = $(`eg-panel-${role}-${panel}`);
         if (node) node.classList.toggle('hidden', panel !== tab);
       });
     });
-    if (tab === 'calendar') fetchCalendar().then(renderFeaturePanels);
     renderFeaturePanels();
   };
 
@@ -589,6 +560,15 @@
     if (!window.confirm(t('delete') + '?')) return;
     try {
       const res = await apiFeature(`/api/medications/${id}`, { method: 'DELETE' });
+      showToast(messageOf(res), '', 'success');
+      await refresh();
+    } catch (err) { showToast(t('error'), err.message, 'warning'); }
+  };
+
+  window.egDeleteHistory = async function (id) {
+    if (!window.confirm(t('delete') + '?')) return;
+    try {
+      const res = await apiFeature(`/api/medication-history/${id}`, { method: 'DELETE' });
       showToast(messageOf(res), '', 'success');
       await refresh();
     } catch (err) { showToast(t('error'), err.message, 'warning'); }
@@ -777,16 +757,39 @@
   // Calendar
   // -------------------------------------------------------------------------
 
+  window.egToggleCalendar = async function (force) {
+    const panel = $('calendar-dropdown');
+    const toggle = $('calendar-toggle');
+    if (!panel) return;
+    const notif = $('notification-panel');
+    if (notif) notif.classList.add('hidden');
+    const open = force === undefined ? panel.classList.contains('hidden') : Boolean(force);
+    panel.classList.toggle('hidden', !open);
+    if (toggle) toggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      await fetchCalendar();
+      renderCalendarPanel();
+    }
+  };
+  document.addEventListener('click', event => {
+    const panel = $('calendar-dropdown');
+    const toggle = $('calendar-toggle');
+    if (!panel || panel.classList.contains('hidden')) return;
+    if (panel.contains(event.target) || (toggle && toggle.contains(event.target))) return;
+    panel.classList.add('hidden');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+  });
+
   window.egMonth = async function (delta) {
     if (delta === 0) F.calendarMonth = new Date();
     else F.calendarMonth = new Date(F.calendarMonth.getFullYear(), F.calendarMonth.getMonth() + delta, 1);
     F.selectedDate = null;
     await fetchCalendar();
-    renderFeaturePanels();
+    renderCalendarPanel();
   };
   window.egSelectDate = function (key) {
     F.selectedDate = key;
-    renderFeaturePanels();
+    renderCalendarPanel();
   };
 
   async function fetchCalendar() {
@@ -811,12 +814,12 @@
   }
   function statusClass(status) {
     return {
-      taken: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      taken: 'bg-blue-50 text-blue-700 border-blue-200',
       pending: 'bg-amber-50 text-amber-700 border-amber-200',
       missed: 'bg-rose-50 text-rose-600 border-rose-200',
       snoozed: 'bg-violet-50 text-violet-700 border-violet-200',
       scheduled: 'bg-slate-100 text-slate-700 border-slate-300',
-      upcoming: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      upcoming: 'bg-blue-50 text-blue-700 border-blue-200',
       completed: 'bg-slate-100 text-slate-600 border-slate-300',
       cancelled: 'bg-rose-50 text-rose-600 border-rose-200'
     }[String(status || '').toLowerCase()] || 'bg-slate-100 text-slate-700 border-slate-300';
@@ -832,11 +835,11 @@
     list.innerHTML = meds.length ? meds.map(m => `
       <div class="eg-list-item" data-no-i18n>
         <div class="flex items-start gap-3">
-          <span class="eg-row-icon">Rx</span>
+          
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
-                <p class="font-extrabold text-lg leading-tight">${esc(m.name)} <span class="text-emerald-700">${esc(m.dose)}</span></p>
+                <p class="font-extrabold text-lg leading-tight">${esc(m.name)} <span class="text-blue-700">${esc(m.dose)}</span></p>
                 <p class="text-xs font-semibold text-slate-600 mt-1">${esc((m.reminder_times || [m.schedule_time]).join(', '))} · ${
                   esc((m.repeat_days || []).map(d => t(DAYS.find(x => x[1] === d)?.[0] || 'mon')).join(' '))}</p>
                 <p class="text-sm text-slate-600 mt-1">${esc(m.description || m.condition || '')}</p>
@@ -857,8 +860,8 @@
     const upcoming = $('eg-upcoming-list');
     if (upcoming) upcoming.innerHTML = F.upcoming.length ? F.upcoming.slice(0, 12).map(u => `
       <div class="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2" data-no-i18n>
-        <span class="eg-row-icon">DUE</span>
-        <span class="font-bold text-sm flex-1 min-w-0">${esc(u.name)} <span class="text-emerald-700">${esc(u.dose)}</span></span>
+        
+        <span class="font-bold text-sm flex-1 min-w-0">${esc(u.name)} <span class="text-blue-700">${esc(u.dose)}</span></span>
         <span class="eg-mono text-xs text-slate-600">${esc(formatDate(u.due_at))}</span>
       </div>`).join('') : `<div class="eg-empty">${esc(t('no_upcoming'))}</div>`;
 
@@ -866,7 +869,10 @@
     if (history) history.innerHTML = F.history.length ? F.history.slice(0, 20).map(h => `
       <div class="flex items-center justify-between gap-2 border-b border-slate-100 py-2" data-no-i18n>
         <span class="flex items-center gap-2 min-w-0">${pill(h.status)} <span class="text-slate-700 truncate">${esc(h.medication_name || '')}</span></span>
-        <span class="text-[11px] text-slate-500 eg-mono shrink-0">${esc(formatDate(h.due_at))}</span>
+        <span class="flex items-center gap-2 shrink-0">
+          <span class="text-[11px] text-slate-500 eg-mono">${esc(formatDate(h.due_at))}</span>
+          ${canManage() ? `<button onclick="egDeleteHistory('${h.id}')" class="btn btn-secondary text-[10px] px-2 py-1 eg-danger">${esc(t('delete'))}</button>` : ''}
+        </span>
       </div>`).join('') : `<div class="eg-empty">${esc(t('no_history'))}</div>`;
   }
 
@@ -882,7 +888,7 @@
             <div class="min-w-0">
               <p class="font-extrabold text-lg leading-tight">${esc(appt.doctor_name)}</p>
               <p class="text-sm text-slate-600">${esc(appt.hospital)}</p>
-              <p class="text-sm font-bold text-emerald-700 eg-mono mt-1">${esc(appt.local_date)} · ${esc(appt.local_time)}</p>
+              <p class="text-sm font-bold text-blue-700 eg-mono mt-1">${esc(appt.local_date)} · ${esc(appt.local_time)}</p>
               ${appt.reason ? `<p class="text-sm mt-1">${esc(appt.reason)}</p>` : ''}
               ${appt.notes ? `<p class="text-xs text-slate-500 mt-1">${esc(appt.notes)}</p>` : ''}
               <p class="text-[11px] text-slate-500 mt-1">
@@ -942,7 +948,7 @@
     for (let day = 1; day <= daysInMonth; day++) {
       const key = dateKey(new Date(F.calendarMonth.getFullYear(), F.calendarMonth.getMonth(), day));
       const items = byDate[key] || [];
-      const dots = (items.some(x => x.type === 'appointment') ? '<span class="eg-dot bg-emerald-500"></span>' : '') +
+      const dots = (items.some(x => x.type === 'appointment') ? '<span class="eg-dot bg-blue-500"></span>' : '') +
         (items.some(x => x.type === 'medication') ? '<span class="eg-dot bg-amber-500"></span>' : '');
       cells.push(`<button type="button" onclick="egSelectDate('${key}')"
         class="eg-day ${F.selectedDate === key ? 'selected' : ''}" data-no-i18n>
@@ -974,7 +980,7 @@
     list.innerHTML = F.stock.length ? F.stock.map(s => `
       <div class="eg-list-item ${s.is_low ? 'border-amber-300 bg-amber-50' : ''}" data-no-i18n>
         <div class="flex items-start gap-3">
-          <span class="eg-row-icon">BOX</span>
+          
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
@@ -1005,7 +1011,7 @@
     ['patient', 'caregiver'].forEach(candidate => {
       const section = $(`view-${candidate}`);
       if (!section) return;
-      ['medicines', 'appointments', 'calendar', 'stock'].forEach(panel => {
+      ['medicines', 'appointments', 'stock'].forEach(panel => {
         const node = $(`eg-panel-${candidate}-${panel}`);
         if (candidate === role) {
           if (!node) {
@@ -1029,8 +1035,14 @@
     ensureRolePanels(role);
     const nav = $('eg-feature-tabs');
     if (nav) nav.classList.toggle('hidden', role === 'provider');
+    const calendarToggle = $('calendar-toggle');
+    if (calendarToggle) calendarToggle.classList.toggle('hidden', role === 'provider');
     syncNav(F.tab, role);
-    if (role === 'provider') return;
+    if (role === 'provider') {
+      const dropdown = $('calendar-dropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+      return;
+    }
     if (role === 'patient' || role === 'caregiver') {
       const active = $(`eg-panel-${role}-${F.tab}`) || $(`eg-panel-${role}-overview`);
       if (!active) return;

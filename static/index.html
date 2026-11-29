@@ -17,9 +17,9 @@
       --ink: #17243b;
       --muted: #6f7f95;
       --line: #e4ebf2;
-      --brand: #0f766e;
-      --brand-bright: #14b8a6;
-      --brand-dark: #115e59;
+      --brand: #1d4ed8;
+      --brand-bright: #3b82f6;
+      --brand-dark: #1e3a8a;
       --violet: #6366f1;
       --soft: #f5f8fb;
       --surface: #ffffff;
@@ -39,17 +39,13 @@
       content: '';
       position: fixed; inset: 0;
       background:
-        radial-gradient(circle at 8% -4%, rgba(20,184,166,.13), transparent 34%),
+        radial-gradient(circle at 8% -4%, rgba(59,130,246,.13), transparent 34%),
         radial-gradient(circle at 94% 4%, rgba(99,102,241,.10), transparent 32%),
         linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62));
       pointer-events: none; z-index: 0;
     }
     #auth-screen, #app-screen { position: relative; z-index: 1; }
 
-    .brand-mark {
-      background: linear-gradient(135deg, #0f766e, #14b8a6 55%, #6366f1);
-      box-shadow: 0 12px 26px rgba(15,118,110,.26);
-    }
     .auth-card {
       position: relative; overflow: hidden;
       background: rgba(255,255,255,.96);
@@ -61,22 +57,22 @@
     .auth-card::before {
       content: ''; position: absolute; width: 280px; height: 280px;
       border-radius: 999px; right: -120px; top: -130px;
-      background: radial-gradient(circle, rgba(20,184,166,.22), transparent 68%);
+      background: radial-gradient(circle, rgba(59,130,246,.22), transparent 68%);
     }
     .auth-card > * { position: relative; z-index: 1; }
     .auth-tab {
       padding: .62rem 1rem; border-radius: 12px; font-size: .88rem; font-weight: 800;
       color: var(--muted); transition: .18s ease;
     }
-    .auth-tab.active { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-bright)); box-shadow: 0 8px 18px rgba(15,118,110,.2); }
+    .auth-tab.active { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-bright)); box-shadow: 0 8px 18px rgba(29,78,216,.2); }
     .auth-submit {
       width: 100%; padding: .85rem 1rem; border-radius: 14px;
       color: #fff; font-weight: 850; letter-spacing: .01em;
-      background: linear-gradient(135deg, #0f766e, #14b8a6);
-      box-shadow: 0 14px 30px rgba(15,118,110,.25);
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      box-shadow: 0 14px 30px rgba(29,78,216,.25);
       transition: transform .18s ease, box-shadow .18s ease;
     }
-    .auth-submit:hover { transform: translateY(-1px); box-shadow: 0 18px 36px rgba(15,118,110,.3); }
+    .auth-submit:hover { transform: translateY(-1px); box-shadow: 0 18px 36px rgba(29,78,216,.3); }
 
     .app-header {
       background: rgba(255,255,255,.84);
@@ -91,14 +87,10 @@
       background: #fff; color: #475569;
       transition: .18s ease;
     }
-    .header-icon:hover { transform: translateY(-1px); border-color: #99f6e4; background: #f0fdfa; }
+    .header-icon:hover { transform: translateY(-1px); border-color: #93c5fd; background: #eff6ff; }
     .notif-dot {
       display: inline-block; width: .55rem; height: .55rem; border-radius: 999px;
-      background: var(--brand-bright); box-shadow: 0 0 0 3px rgba(20,184,166,.14);
-    }
-    .nav-glyph {
-      min-width: 1.4rem; font-size: .66rem; font-weight: 850;
-      letter-spacing: .06em; text-align: center; color: #94a3b8;
+      background: var(--brand-bright); box-shadow: 0 0 0 3px rgba(59,130,246,.14);
     }
     .header-account {
       display: flex; align-items: center; gap: .5rem;
@@ -106,12 +98,12 @@
       border-radius: 999px; border: 1px solid var(--line);
       background: #fff; transition: .18s ease;
     }
-    .header-account:hover { border-color: #a7f3d0; box-shadow: 0 6px 18px rgba(15,118,110,.12); }
+    .header-account:hover { border-color: #bfdbfe; box-shadow: 0 6px 18px rgba(29,78,216,.12); }
     .avatar {
       width: 2.1rem; height: 2.1rem; display: grid; place-items: center;
       border-radius: 999px; font-size: .78rem; font-weight: 850;
-      color: var(--brand-dark); background: linear-gradient(135deg, #d1fae5, #c7d2fe);
-      border: 1px solid #a7f3d0;
+      color: var(--brand-dark); background: linear-gradient(135deg, #dbeafe, #c7d2fe);
+      border: 1px solid #bfdbfe;
     }
     .avatar-lg { width: 3.6rem; height: 3.6rem; font-size: 1.15rem; }
     .role-badge { border-radius: 999px; background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
@@ -139,11 +131,11 @@
       font-size: .88rem; font-weight: 750; text-align: left;
       transition: .18s ease;
     }
-    .side-nav button:hover { background: #f1f8f7; color: var(--brand-dark); }
+    .side-nav button:hover { background: #f1f5ff; color: var(--brand-dark); }
     .side-nav button.active {
       color: var(--brand-dark); background: #fff;
-      border-color: #c9ece4;
-      box-shadow: 0 8px 20px rgba(15,118,110,.10);
+      border-color: #bfdbfe;
+      box-shadow: 0 8px 20px rgba(29,78,216,.10);
     }
     .side-nav button.active::after {
       content: ''; width: 6px; height: 6px; border-radius: 999px;
@@ -151,22 +143,22 @@
     }
     .side-support {
       margin-top: 18px; padding: 14px; border-radius: 16px;
-      background: linear-gradient(150deg, #ecfdf5, #eef2ff);
-      border: 1px solid #d7ece8;
+      background: linear-gradient(150deg, #eff6ff, #eef2ff);
+      border: 1px solid #bfdbfe;
     }
     .app-main { min-width: 0; }
     .app-stack { display: grid; gap: 20px; }
 
     .hero-card {
       position: relative; overflow: hidden;
-      border: 1px solid #cfe9e2; border-radius: 28px;
-      background: linear-gradient(125deg, #ecfdf5 0%, #f8fafc 46%, #eef2ff 100%);
-      padding: 26px 28px; box-shadow: 0 18px 46px rgba(15,118,110,.09);
+      border: 1px solid #bfdbfe; border-radius: 28px;
+      background: linear-gradient(125deg, #eff6ff 0%, #f8fafc 46%, #eef2ff 100%);
+      padding: 26px 28px; box-shadow: 0 18px 46px rgba(29,78,216,.09);
     }
     .hero-card::before {
       content: ''; position: absolute; width: 280px; height: 280px;
       border-radius: 999px; right: -70px; top: -110px;
-      background: radial-gradient(circle at 35% 35%, rgba(20,184,166,.28), transparent 68%);
+      background: radial-gradient(circle at 35% 35%, rgba(59,130,246,.28), transparent 68%);
       pointer-events: none;
     }
     .hero-card::after {
@@ -200,19 +192,12 @@
       margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #eef2f6;
     }
     .card-head h2 { display: flex; align-items: center; gap: .65rem; font-weight: 820; font-size: 1rem; letter-spacing: -.015em; }
-    .card-icon {
-      width: 34px; height: 34px; flex: 0 0 auto; border-radius: 11px;
-      display: grid; place-items: center; font-size: .62rem;
-      font-weight: 850; letter-spacing: .035em; color: var(--brand-dark);
-      background: linear-gradient(145deg, #ecfdf5, #eef2ff);
-      border: 1px solid #ccfbf1;
-    }
     .card-action {
       border-radius: 11px; padding: .42rem .72rem; font-size: .78rem; font-weight: 820;
-      color: var(--brand-dark); background: #ecfdf5; border: 1px solid #c6f0e5;
+      color: var(--brand-dark); background: #eff6ff; border: 1px solid #bfdbfe;
       transition: .16s ease;
     }
-    .card-action:hover { background: #d1fae5; transform: translateY(-1px); }
+    .card-action:hover { background: #dbeafe; transform: translateY(-1px); }
     .soft-card {
       background: linear-gradient(180deg, #f8fafc, #ffffff);
       border: 1px solid var(--line); border-radius: 15px; padding: 14px;
@@ -225,18 +210,12 @@
 
     .stat-card {
       display: flex; align-items: center; gap: .9rem;
-      background: linear-gradient(180deg, #fff, #fbfdfe);
+      background: linear-gradient(180deg, #fff, #f8fbff);
       border: 1px solid var(--line); border-radius: 19px; padding: 16px 18px;
       box-shadow: var(--shadow-sm);
       transition: transform .18s ease, box-shadow .18s ease;
     }
     .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-    .stat-icon {
-      width: 48px; height: 48px; border-radius: 15px;
-      display: grid; place-items: center; font-size: .68rem;
-      font-weight: 850; letter-spacing: .035em; color: var(--brand-dark);
-      background: linear-gradient(145deg, #ecfdf5, #eef2ff); border: 1px solid #c9ece4;
-    }
     .stat-label { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; font-weight: 800; }
     .stat-value { font-size: 1.45rem; font-weight: 850; line-height: 1.1; letter-spacing: -.02em; }
 
@@ -246,20 +225,20 @@
       font-size: .88rem; color: var(--ink);
       transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
     }
-    .field:focus { outline: none; background: #fff; border-color: var(--brand-bright); box-shadow: 0 0 0 3px rgba(20,184,166,.14); }
+    .field:focus { outline: none; background: #fff; border-color: var(--brand-bright); box-shadow: 0 0 0 3px rgba(59,130,246,.14); }
     .field-label { display: block; font-size: .7rem; font-weight: 800; color: var(--muted); margin-bottom: .35rem; text-transform: uppercase; letter-spacing: .05em; }
 
     .pill { display: inline-flex; align-items: center; gap: .25rem; padding: .22rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 780; }
     .btn { padding: .58rem .9rem; border-radius: 12px; font-weight: 800; font-size: .82rem; transition: .16s ease; }
     .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; box-shadow: 0 10px 22px rgba(15,118,110,.20); }
+    .btn-primary { background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff; box-shadow: 0 10px 22px rgba(29,78,216,.20); }
     .btn-secondary { background: #f1f5f9; color: #334155; border: 1px solid var(--line); }
     .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; box-shadow: 0 10px 24px rgba(239,68,68,.22); }
     .btn-ghost { background: #fff; border: 1px solid var(--line); color: #475569; }
     .icon-button { border-radius: 11px; padding: .5rem .7rem; font-size: .78rem; font-weight: 800; color: #64748b; background: #f8fafc; border: 1px solid var(--line); }
 
     .progress-track { height: .55rem; border-radius: 999px; background: #e6edf3; overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0f766e, #14b8a6, #6366f1); transition: width .4s ease; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1d4ed8, #3b82f6, #6366f1); transition: width .4s ease; }
 
     .sos-card {
       border-radius: 24px; border: 1px solid #fecaca;
@@ -285,7 +264,7 @@
       border-radius: 20px; box-shadow: 0 26px 64px rgba(23,36,59,.14);
     }
     .notif-item { border-left: 3px solid transparent; transition: .16s ease; }
-    .notif-item.unread { border-left-color: var(--brand-bright); background: #f0fdfa; }
+    .notif-item.unread { border-left-color: var(--brand-bright); background: #eff6ff; }
     .notif-item:hover { background: #f8fafc; }
 
     @media (max-width: 880px) {
@@ -302,21 +281,20 @@
     }
   </style>
 </head>
-<body class="min-h-screen text-slate-900 selection:bg-emerald-500/30">
+<body class="min-h-screen text-slate-900 selection:bg-blue-500/30">
 
 <!-- ===================== AUTH SCREEN ===================== -->
 <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
   <div class="auth-card w-full max-w-lg rounded-3xl p-6 sm:p-8">
     <div class="flex items-center gap-3 mb-6">
-      <div class="brand-mark w-12 h-12 rounded-2xl grid place-items-center text-sm font-extrabold tracking-tight">EG</div>
       <div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Elder<span class="text-emerald-600">Guard</span></h1>
+        <h1 class="text-2xl font-extrabold tracking-tight">Elder<span class="text-blue-600">Guard</span></h1>
         <p class="text-sm text-slate-600">Care Beyond Distance.</p>
       </div>
     </div>
 
     <div class="flex gap-2 mb-5 bg-white p-1 rounded-xl">
-      <button id="tab-login" onclick="setAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">Sign in</button>
+      <button id="tab-login" onclick="setAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white">Sign in</button>
       <button id="tab-register" onclick="setAuthTab('register')" class="flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600">Create account</button>
     </div>
 
@@ -362,7 +340,7 @@
         <label class="text-xs font-semibold text-slate-600">Password</label>
         <div class="relative">
           <input id="password-input" name="password" type="password" required minlength="6" class="field pr-16" placeholder="At least 6 characters" />
-          <button type="button" onclick="togglePassword()" id="password-toggle" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700 hover:text-emerald-800">Show</button>
+          <button type="button" onclick="togglePassword()" id="password-toggle" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-700 hover:text-blue-800">Show</button>
         </div>
       </div>
       <div id="register-phone" class="hidden">
@@ -371,7 +349,7 @@
       </div>
 
       <p id="auth-error" class="text-sm text-rose-600 hidden"></p>
-      <button type="submit" id="auth-submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold">Sign in</button>
+      <button type="submit" id="auth-submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold">Sign in</button>
     </form>
 
   </div>
@@ -382,9 +360,8 @@
   <header class="app-header sticky top-0 z-40 px-4 py-3">
     <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="brand-mark w-10 h-10 rounded-2xl grid place-items-center text-xs font-extrabold tracking-tight">EG</div>
         <div>
-          <h1 class="font-extrabold leading-tight tracking-tight text-lg">Elder<span class="text-emerald-600">Guard</span></h1>
+          <h1 class="font-extrabold leading-tight tracking-tight text-lg">Elder<span class="text-blue-600">Guard</span></h1>
           <p class="text-[11px] text-slate-500" id="header-subtitle" data-i18n="tagline">Care Beyond Distance</p>
         </div>
       </div>
@@ -395,6 +372,7 @@
           <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="conn-text">Connecting</span>
         </span>
+        <button id="calendar-toggle" onclick="egToggleCalendar()" class="icon-button" aria-expanded="false" aria-controls="calendar-dropdown" data-i18n="calendar">Calendar</button>
         <button onclick="toggleNotifications()" class="header-icon relative" title="Notifications" aria-label="Notifications">
           <span class="notif-dot" aria-hidden="true"></span><span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold grid place-items-center">0</span>
         </button>
@@ -411,11 +389,36 @@
     <div class="flex items-center justify-between gap-2 mb-2">
       <div><p class="font-bold" data-i18n="notifications">Notifications</p><p id="notif-subtitle" class="text-[11px] text-slate-500">You're up to date</p></div>
       <div class="flex gap-2">
-        <button onclick="markAllRead()" class="text-[11px] text-emerald-700 font-bold" data-i18n="mark_all_read">Mark all read</button>
+        <button onclick="markAllRead()" class="text-[11px] text-blue-700 font-bold" data-i18n="mark_all_read">Mark all read</button>
         <button onclick="toggleNotifications()" class="text-slate-500 text-lg leading-none">&times;</button>
       </div>
     </div>
     <div id="notification-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+  </div>
+
+  <div id="calendar-dropdown" class="hidden fixed right-3 top-20 z-50 w-[min(28rem,calc(100vw-1.5rem))] panel p-3">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <div>
+        <p class="font-bold" data-i18n="calendar">Calendar</p>
+        <p id="eg-calendar-month" class="text-[11px] text-slate-500"></p>
+        <p id="eg-selected-date" class="text-[11px] text-blue-700"></p>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="egMonth(-1)" class="btn btn-secondary text-xs" aria-label="Previous month">&larr;</button>
+        <button onclick="egMonth(0)" class="btn btn-secondary text-xs" data-i18n="today">Today</button>
+        <button onclick="egMonth(1)" class="btn btn-secondary text-xs" aria-label="Next month">&rarr;</button>
+        <button onclick="egToggleCalendar(false)" class="text-slate-500 text-lg leading-none" aria-label="Close calendar">&times;</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-7 gap-1 mb-1 text-center text-[10px] font-extrabold uppercase text-slate-400">
+      <span data-i18n="sun">Sun</span><span data-i18n="mon">Mon</span><span data-i18n="tue">Tue</span>
+      <span data-i18n="wed">Wed</span><span data-i18n="thu">Thu</span><span data-i18n="fri">Fri</span><span data-i18n="sat">Sat</span>
+    </div>
+    <div id="eg-calendar-grid" class="grid grid-cols-7 gap-1 max-h-[42vh] overflow-y-auto"></div>
+    <div class="mt-3">
+      <p class="text-xs font-extrabold text-slate-500 mb-2" data-i18n="selected_date">Selected date</p>
+      <div id="eg-calendar-details" class="space-y-2 max-h-[24vh] overflow-y-auto"></div>
+    </div>
   </div>
 
   <div id="honesty-banner" class="bg-indigo-50 border-b border-indigo-200 px-4 py-2 text-center text-xs text-indigo-800">
@@ -428,26 +431,23 @@
       <p class="side-label" data-i18n="care_plan">Care plan</p>
       <nav class="side-nav" aria-label="Care plan">
         <button type="button" data-eg-nav="overview" class="active" onclick="egTab('overview')">
-          <span class="nav-glyph" aria-hidden="true">01</span><span data-i18n="overview">Overview</span>
+          <span data-i18n="overview">Overview</span>
         </button>
       </nav>
       <p class="side-label mt-5" data-i18n="health_tools">Health tools</p>
       <nav class="side-nav" id="eg-side-feature-nav" aria-label="Health tools">
         <button type="button" data-eg-nav="medicines" onclick="egTab('medicines')">
-          <span class="nav-glyph" aria-hidden="true">02</span><span data-i18n="medicines">Medicines</span>
+          <span data-i18n="medicines">Medicines</span>
         </button>
         <button type="button" data-eg-nav="appointments" onclick="egTab('appointments')">
-          <span class="nav-glyph" aria-hidden="true">03</span><span data-i18n="appointments">Appointments</span>
-        </button>
-        <button type="button" data-eg-nav="calendar" onclick="egTab('calendar')">
-          <span class="nav-glyph" aria-hidden="true">04</span><span data-i18n="calendar">Calendar</span>
+          <span data-i18n="appointments">Appointments</span>
         </button>
         <button type="button" data-eg-nav="stock" onclick="egTab('stock')">
-          <span class="nav-glyph" aria-hidden="true">05</span><span data-i18n="stock">Medicine stock</span>
+          <span data-i18n="stock">Medicine stock</span>
         </button>
       </nav>
       <div class="side-support">
-        <p class="text-xs font-extrabold text-emerald-800" data-i18n="care_support">Care support</p>
+        <p class="text-xs font-extrabold text-blue-800" data-i18n="care_support">Care support</p>
         <p class="text-[11px] text-slate-600 mt-1 leading-relaxed" data-i18n="care_support_help">Medicines, visits and refills stay together in one calm place.</p>
       </div>
     </aside>
@@ -472,14 +472,14 @@
           </div>
         </div>
         <div class="grid sm:grid-cols-3 gap-4">
-          <div class="stat-card"><span class="stat-icon">Rx</span><div><p class="stat-label" data-i18n="medicines_count">Medicines</p><p id="stat-meds" class="stat-value">0</p></div></div>
-          <div class="stat-card"><span class="stat-icon">FAM</span><div><p class="stat-label" data-i18n="active_patients">Active patients</p><p id="stat-patients" class="stat-value">0</p></div></div>
-          <div class="stat-card"><span class="stat-icon">SOS</span><div><p class="stat-label" data-i18n="open_emergencies">Open emergencies</p><p id="stat-open-sos" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="medicines_count">Medicines</p><p id="stat-meds" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="active_patients">Active patients</p><p id="stat-patients" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="open_emergencies">Open emergencies</p><p id="stat-open-sos" class="stat-value">0</p></div></div>
         </div>
         <div class="grid md:grid-cols-2 gap-5">
           <div class="card">
             <div class="card-head">
-              <h2><span class="card-icon">Rx</span><span data-i18n="todays_meds">Today's medicines</span></h2>
+              <h2><span data-i18n="todays_meds">Today's medicines</span></h2>
               <button onclick="toggleAddMed()" class="card-action" data-i18n="add">+ Add</button>
             </div>
             <form id="add-med-form" onsubmit="addMedication(event)" class="hidden space-y-3 soft-card mb-3">
@@ -496,7 +496,7 @@
 
           <div class="card">
             <div class="card-head">
-              <h2><span class="card-icon">NOW</span><span data-i18n="instant_alert">Instant family alert</span></h2>
+              <h2><span data-i18n="instant_alert">Instant family alert</span></h2>
               <span class="text-xs text-slate-500" data-i18n="one_tap">One tap, sent now</span>
             </div>
             <div class="space-y-3">
@@ -511,13 +511,13 @@
         <div class="grid md:grid-cols-3 gap-5">
           <div class="card">
             <div class="card-head">
-              <h2><span class="card-icon">SOS</span><span data-i18n="emergency_status">Emergency status</span></h2>
+              <h2><span data-i18n="emergency_status">Emergency status</span></h2>
               <button onclick="refresh()" class="icon-button" data-i18n="refresh">Refresh</button>
             </div>
             <div id="caregiver-sos" class="space-y-2"></div>
           </div>
           <div class="card">
-            <div class="card-head"><h2><span class="card-icon">FAM</span><span data-i18n="family_connection">Family connection</span></h2></div>
+            <div class="card-head"><h2><span data-i18n="family_connection">Family connection</span></h2></div>
             <p class="text-xs text-slate-600 mb-2">Ask the patient for their invite code, then enter it here.</p>
             <div id="caregiver-family" class="space-y-2"></div>
             <form id="family-request-form" onsubmit="requestFamily(event)" class="mt-3 flex gap-2">
@@ -528,7 +528,7 @@
           </div>
           <div class="card">
             <div class="card-head">
-              <h2><span class="card-icon">ME</span><span data-i18n="my_profile">My profile</span></h2>
+              <h2><span data-i18n="my_profile">My profile</span></h2>
               <button onclick="openProfileModal()" class="card-action" data-i18n="view_profile">Open</button>
             </div>
             <div id="caregiver-profile-summary" class="text-sm space-y-2"></div>
@@ -536,7 +536,7 @@
         </div>
 
         <div class="card">
-          <div class="card-head"><h2><span class="card-icon">LOG</span><span data-i18n="recent_activity">Recent activity</span></h2></div>
+          <div class="card-head"><h2><span data-i18n="recent_activity">Recent activity</span></h2></div>
           <div id="caregiver-activity" class="space-y-1 text-sm"></div>
         </div>
       </section>
@@ -553,35 +553,35 @@
             <div class="hero-progress w-full sm:w-72">
               <div class="flex justify-between text-xs text-slate-600 mb-2">
                 <span data-i18n="todays_progress">Today's progress</span>
-                <span id="patient-adherence-text" class="font-extrabold text-emerald-700">0 / 0</span>
+                <span id="patient-adherence-text" class="font-extrabold text-blue-700">0 / 0</span>
               </div>
               <div class="progress-track"><div id="patient-progress" class="progress-fill" style="width:0%"></div></div>
             </div>
           </div>
         </div>
         <div class="grid sm:grid-cols-3 gap-4">
-          <div class="stat-card"><span class="stat-icon">Rx</span><div><p class="stat-label" data-i18n="medicines_count">Medicines</p><p id="patient-stat-medicines" class="stat-value">0</p></div></div>
-          <div class="stat-card"><span class="stat-icon">OK</span><div><p class="stat-label" data-i18n="taken_today">Taken today</p><p id="patient-stat-taken" class="stat-value">0</p></div></div>
-          <div class="stat-card"><span class="stat-icon">MSG</span><div><p class="stat-label" data-i18n="new_messages">New messages</p><p id="patient-stat-messages" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="medicines_count">Medicines</p><p id="patient-stat-medicines" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="taken_today">Taken today</p><p id="patient-stat-taken" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="new_messages">New messages</p><p id="patient-stat-messages" class="stat-value">0</p></div></div>
         </div>
         <div class="grid md:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
           <div id="patient-main-left" class="app-stack">
             <div class="card">
               <div class="card-head">
-                <h2><span class="card-icon">Rx</span><span data-i18n="todays_meds">My medicines today</span></h2>
-                <span id="adherence" class="text-sm text-emerald-600"></span>
+                <h2><span data-i18n="todays_meds">My medicines today</span></h2>
+                <span id="adherence" class="text-sm text-blue-600"></span>
               </div>
               <div id="patient-meds" class="space-y-3"></div>
             </div>
 
             <div class="card">
-              <div class="card-head"><h2><span class="card-icon">MSG</span><span data-i18n="messages_family">Messages from family</span></h2></div>
+              <div class="card-head"><h2><span data-i18n="messages_family">Messages from family</span></h2></div>
               <div id="patient-alerts" class="space-y-2"></div>
             </div>
 
             <div class="grid sm:grid-cols-2 gap-5">
               <div class="card">
-                <div class="card-head"><h2><span class="card-icon">TEL</span><span data-i18n="emergency_contacts">Emergency contacts</span></h2></div>
+                <div class="card-head"><h2><span data-i18n="emergency_contacts">Emergency contacts</span></h2></div>
                 <div id="contacts-list" class="space-y-2 text-sm"></div>
                 <form id="contact-form" onsubmit="addContact(event)" class="mt-3 space-y-2">
                   <input name="name" class="field" placeholder="Contact name" data-i18n-placeholder="your_name" required />
@@ -592,9 +592,9 @@
               </div>
 
               <div class="card">
-                <div class="card-head"><h2><span class="card-icon">KEY</span><span data-i18n="family_access">Family access</span></h2></div>
+                <div class="card-head"><h2><span data-i18n="family_access">Family access</span></h2></div>
                 <button onclick="generateInvite()" class="btn btn-secondary w-full" data-i18n="generate_invite">Generate invite code</button>
-                <p id="invite-code" class="text-center font-mono text-lg text-emerald-600 mt-2"></p>
+                <p id="invite-code" class="text-center font-mono text-lg text-blue-600 mt-2"></p>
                 <p class="text-[11px] text-slate-500 mt-1">Share this code with your caregiver. When they enter it, their request will appear below for you to approve.</p>
                 <div id="family-requests" class="mt-3 space-y-2"></div>
               </div>
@@ -614,7 +614,7 @@
 
             <div class="card">
               <div class="card-head">
-                <h2><span class="card-icon">ME</span><span data-i18n="my_profile">My profile</span></h2>
+                <h2><span data-i18n="my_profile">My profile</span></h2>
                 <button onclick="openProfileModal()" class="card-action" data-i18n="edit_profile">View / Edit</button>
               </div>
               <div id="patient-profile-summary" class="text-sm space-y-2"></div>
@@ -622,7 +622,7 @@
 
             <div class="card">
               <div class="card-head">
-                <h2><span class="card-icon">ID</span><span data-i18n="medical_id">Medical ID</span></h2>
+                <h2><span data-i18n="medical_id">Medical ID</span></h2>
                 <button onclick="toggleProfile()" class="card-action" data-i18n="edit">Edit</button>
               </div>
               <form id="profile-form" onsubmit="saveProfile(event)" class="hidden space-y-2">
@@ -653,21 +653,21 @@
           </div>
         </div>
         <div class="grid sm:grid-cols-3 gap-4">
-          <div class="stat-card"><span class="stat-icon">SOS</span><div><p class="stat-label" data-i18n="open_emergencies">Open requests</p><p id="provider-stat-open" class="stat-value">0</p></div></div>
-          <div class="stat-card"><span class="stat-icon">OK</span><div><p class="stat-label" data-i18n="seen">Acknowledged</p><p id="provider-stat-ack" class="stat-value">0</p></div></div>
-          <div class="stat-card"><span class="stat-icon">REQ</span><div><p class="stat-label" data-i18n="no_requests">Total requests</p><p id="provider-stat-total" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="open_emergencies">Open requests</p><p id="provider-stat-open" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="seen">Acknowledged</p><p id="provider-stat-ack" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="no_requests">Total requests</p><p id="provider-stat-total" class="stat-value">0</p></div></div>
         </div>
         <div class="grid md:grid-cols-[1fr_300px] gap-5">
           <div class="card">
             <div class="card-head">
-              <h2><span class="card-icon">FAC</span><span data-i18n="facility_name">Your facility request desk</span></h2>
+              <h2><span data-i18n="facility_name">Your facility request desk</span></h2>
               <button onclick="refresh()" class="icon-button" data-i18n="refresh">Refresh</button>
             </div>
             <div id="provider-facility" class="text-sm text-slate-600"></div>
           </div>
           <div class="card">
             <div class="card-head">
-              <h2><span class="card-icon">ME</span><span data-i18n="my_profile">My profile</span></h2>
+              <h2><span data-i18n="my_profile">My profile</span></h2>
               <button onclick="openProfileModal()" class="card-action" data-i18n="view_profile">Open</button>
             </div>
             <div id="provider-profile-summary" class="text-sm space-y-2"></div>
@@ -675,7 +675,7 @@
         </div>
         <div class="card">
           <div class="card-head">
-            <h2><span class="card-icon">REQ</span><span data-i18n="no_requests">Incoming emergency requests</span></h2>
+            <h2><span data-i18n="no_requests">Incoming emergency requests</span></h2>
             <span id="provider-count" class="pill bg-slate-100 border border-slate-300 text-slate-700">0 requests</span>
           </div>
           <p class="text-xs text-amber-700 mb-3">Requests are recorded here for your desk to acknowledge or decline. This never dispatches an ambulance or medical service.</p>
@@ -786,7 +786,7 @@ const locationHtml = s => {
     return `<span class="text-slate-500">Location not shared (${esc(s.location_source)})</span>`;
   }
   const lat = Number(s.lat).toFixed(5), lng = Number(s.lng).toFixed(5);
-  return `${lat}, ${lng} (${esc(s.location_source)}) · <a class="text-emerald-600 underline" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lng}#map=17/${s.lat}/${s.lng}">Open map</a>`;
+  return `${lat}, ${lng} (${esc(s.location_source)}) · <a class="text-blue-600 underline" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lng}#map=17/${s.lat}/${s.lng}">Open map</a>`;
 };
 
 const patientIdentityHtml = s => `
@@ -828,8 +828,8 @@ async function apiOptional(path) {
 
 function setAuthTab(tab) {
   const registering = tab === 'register';
-  $('tab-login').className = 'flex-1 py-2 rounded-lg text-sm font-semibold ' + (registering ? 'text-slate-600' : 'bg-emerald-600 text-white');
-  $('tab-register').className = 'flex-1 py-2 rounded-lg text-sm font-semibold ' + (registering ? 'bg-emerald-600 text-white' : 'text-slate-600');
+  $('tab-login').className = 'flex-1 py-2 rounded-lg text-sm font-semibold ' + (registering ? 'text-slate-600' : 'bg-blue-600 text-white');
+  $('tab-register').className = 'flex-1 py-2 rounded-lg text-sm font-semibold ' + (registering ? 'bg-blue-600 text-white' : 'text-slate-600');
   $('register-only').classList.toggle('hidden', !registering);
   $('register-phone').classList.toggle('hidden', !registering);
   $('auth-submit').textContent = registering ? 'Create account' : 'Sign in';
@@ -989,7 +989,7 @@ function profileSummaryHtml() {
 
 function statusPill(status) {
   const map = {
-    taken: ['bg-emerald-50 text-emerald-700 border-emerald-200','Taken'],
+    taken: ['bg-blue-50 text-blue-700 border-blue-200','Taken'],
     pending: ['bg-amber-50 text-amber-700 border-amber-200','Due'],
     missed: ['bg-rose-50 text-rose-600 border-rose-500/30','Missed'],
     snoozed: ['bg-violet-50 text-violet-300 border-violet-500/30','Snoozed'],
@@ -1008,7 +1008,7 @@ function renderCaregiver() {
   $('caregiver-meds').innerHTML = state.meds.length ? state.meds.map(m => `
     <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl p-3">
       <div class="min-w-0">
-        <p class="font-bold truncate">${esc(m.name)} <span class="text-emerald-600 font-mono text-sm">${esc(m.schedule_time)}</span></p>
+        <p class="font-bold truncate">${esc(m.name)} <span class="text-blue-600 font-mono text-sm">${esc(m.schedule_time)}</span></p>
         <p class="text-xs text-slate-600 truncate">${esc(m.dose)} ${esc(m.instructions)}</p>
       </div>
       <div class="flex items-center gap-2">${statusPill(m.today_status)}<button onclick="deleteMed('${m.id}')" class="text-slate-500 hover:text-rose-600" title="Remove">Remove</button></div>
@@ -1027,7 +1027,7 @@ function renderCaregiver() {
   $('caregiver-family').innerHTML = state.patients.length ? state.patients.map(p => `
     <div class="bg-white border border-slate-200 rounded-xl p-3 flex justify-between items-center">
       <div><p class="font-bold">${esc(p.name)}</p><p class="text-xs text-slate-600">${esc(p.city)} · Manage meds: ${p.can_manage_meds?'yes':'no'}</p></div>
-      <span class="pill bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
+      <span class="pill bg-blue-50 text-blue-700 border border-blue-200">Active</span>
     </div>`).join('') : '<p class="text-sm text-slate-500">No approved patients yet. Ask the patient to generate an invite code, then enter it on your account?</p>';
 
   $('caregiver-activity').innerHTML = activityHtml();
@@ -1045,7 +1045,7 @@ function renderPatient() {
   $('patient-adherence-text').textContent = `${taken} / ${state.meds.length}`;
   $('patient-profile-summary').innerHTML = profileSummaryHtml();
   $('patient-meds').innerHTML = state.meds.length ? state.meds.map(m => `
-    <div class="rounded-2xl border ${m.today_status==='taken'?'border-emerald-200 bg-emerald-50':'border-slate-300 bg-white'} p-4 flex items-center justify-between gap-3">
+    <div class="rounded-2xl border ${m.today_status==='taken'?'border-blue-200 bg-blue-50':'border-slate-300 bg-white'} p-4 flex items-center justify-between gap-3">
       <div class="min-w-0">
         <p class="text-lg font-extrabold">${esc(m.name)}</p>
         <p class="text-sm text-slate-600">${esc(m.dose)} · ${esc(m.schedule_time)} · ${esc(m.instructions)}</p>
@@ -1053,7 +1053,7 @@ function renderPatient() {
       <div class="flex gap-2 shrink-0">
         ${m.today_status==='taken'
           ? statusPill('taken')
-          : `<button onclick="ackMed('${m.id}','taken')" class="btn bg-emerald-600 hover:bg-emerald-500">Taken</button>
+          : `<button onclick="ackMed('${m.id}','taken')" class="btn bg-blue-600 hover:bg-blue-500">Taken</button>
              <button onclick="ackMed('${m.id}','snooze')" class="btn bg-slate-200 hover:bg-slate-300">Snooze</button>`}
       </div>
     </div>`).join('') : '<div class="empty-state">No medicines scheduled.</div>';
@@ -1062,7 +1062,7 @@ function renderPatient() {
   $('patient-alerts').innerHTML = state.alerts.length ? state.alerts.slice(0,6).map(a => `
     <div class="rounded-xl border ${a.status==='acknowledged'?'border-slate-200 bg-slate-50':'border-amber-300 bg-amber-50'} p-3 flex justify-between gap-3">
       <div><p class="font-bold">${esc(ALERT_TYPES[a.alert_type] || 'Alert')}</p><p class="text-sm text-slate-700">${esc(a.message)}</p><p class="text-xs text-slate-500">${fmt(a.created_at)}</p></div>
-      ${a.status==='acknowledged' ? '<span class="pill bg-emerald-50 text-emerald-700 border border-emerald-200">Seen</span>' : `<button onclick="ackAlert('${a.id}')" class="btn bg-emerald-600">Got it</button>`}
+      ${a.status==='acknowledged' ? '<span class="pill bg-blue-50 text-blue-700 border border-blue-200">Seen</span>' : `<button onclick="ackAlert('${a.id}')" class="btn bg-blue-600">Got it</button>`}
     </div>`).join('') : '<div class="empty-state">No alerts yet.</div>';
 
   const p = state.profile || {};
@@ -1083,14 +1083,14 @@ function renderPatient() {
   $('contacts-list').innerHTML = state.contacts.length ? state.contacts.map(c => `
     <div class="flex justify-between items-center bg-white border border-slate-200 rounded-lg p-2">
       <span>${esc(c.name)} · ${esc(c.phone)} <span class="text-xs text-slate-500">${esc(c.relation)}</span></span>
-      <span class="pill ${c.verified?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'} border ${c.verified?'border-emerald-200':'border-amber-200'}">${c.verified?'Verified':'Unverified'}</span>
+      <span class="pill ${c.verified?'bg-blue-50 text-blue-700':'bg-amber-50 text-amber-700'} border ${c.verified?'border-blue-200':'border-amber-200'}">${c.verified?'Verified':'Unverified'}</span>
     </div>`).join('') : '<p class="text-slate-500">No contacts added.</p>';
 
   $('family-requests').innerHTML = state.requests.length ? state.requests.map(r => `
     <div class="bg-white border border-slate-200 rounded-lg p-3">
       <p class="text-sm font-semibold">${esc(r.caregiver_name)} wants access</p>
       ${r.status==='pending'
-        ? `<div class="flex gap-2 mt-2"><button onclick="approveReq('${r.id}',true)" class="btn bg-emerald-600">Allow medicines</button><button onclick="approveReq('${r.id}',false)" class="btn bg-slate-200">Decline</button></div>`
+        ? `<div class="flex gap-2 mt-2"><button onclick="approveReq('${r.id}',true)" class="btn bg-blue-600">Allow medicines</button><button onclick="approveReq('${r.id}',false)" class="btn bg-slate-200">Decline</button></div>`
         : `<p class="text-xs text-slate-500">${esc(r.status)}</p>`}
     </div>`).join('') : '<p class="text-xs text-slate-500">No family requests.</p>';
 }
@@ -1113,7 +1113,7 @@ function renderProvider() {
     <p>${esc(f.address || 'Address not provided')}${f.city ? ' · ' + esc(f.city) : ''}</p>
     <p>${f.phone ? 'Phone: ' + esc(f.phone) : 'Phone not provided'}</p>
     <p class="mt-2">
-      <span class="pill bg-emerald-50 border border-emerald-200 text-emerald-700">Request desk active</span>
+      <span class="pill bg-blue-50 border border-blue-200 text-blue-700">Request desk active</span>
       <span class="pill bg-slate-100 border border-slate-300 text-slate-700">No external dispatch connected</span>
     </p>
   ` : '<p class="text-amber-700">No facility is linked to this account. Ask your administrator to attach a registered facility.</p>';
@@ -1133,7 +1133,7 @@ function renderProvider() {
         <div class="flex flex-wrap gap-2">
           <button onclick="openSos('${s.id}')" class="btn btn-ghost">View SOS details</button>
           ${s.status==='open'
-            ? `<button onclick="respondSos('${s.id}','acknowledged')" class="btn bg-emerald-600">Acknowledge request</button><button onclick="respondSos('${s.id}','unable')" class="btn bg-slate-200">Unable to respond</button>`
+            ? `<button onclick="respondSos('${s.id}','acknowledged')" class="btn bg-blue-600">Acknowledge request</button><button onclick="respondSos('${s.id}','unable')" class="btn bg-slate-200">Unable to respond</button>`
             : `<span class="pill bg-slate-100 border border-slate-300">${esc(s.status)}</span>`}
         </div>
       </div>`;
@@ -1169,6 +1169,9 @@ function renderNotifications() {
 
 function toggleNotifications() {
   $('notification-panel').classList.toggle('hidden');
+  $('calendar-dropdown').classList.add('hidden');
+  const toggle = $('calendar-toggle');
+  if (toggle) toggle.setAttribute('aria-expanded', 'false');
   $('profile-modal').classList.add('hidden');
   if (!$('notification-panel').classList.contains('hidden')) refresh();
 }
@@ -1258,7 +1261,7 @@ function showToast(title, body, tone = 'info') {
     ? 'border-rose-200 bg-white text-rose-700'
     : tone === 'warning'
       ? 'border-amber-200 bg-white text-amber-800'
-      : 'border-emerald-200 bg-white text-emerald-800';
+      : 'border-blue-200 bg-white text-blue-800';
   const el = document.createElement('div');
   el.className = `toast panel p-3 border-l-4 ${palette}`;
   el.innerHTML = `
@@ -1361,8 +1364,8 @@ async function openSos(id) {
       <p><span class="text-slate-600">Note:</span> ${esc(s.notes)}</p>
       <p><span class="text-slate-600">Location:</span> ${locationHtml(s)}</p>
       <p><span class="text-slate-600">Status:</span> <strong>${esc(s.status)}</strong></p>
-      <div class="pt-2">${s.deliveries.map(d => `<div class="flex justify-between text-xs border-b border-slate-200 py-1"><span>${esc(d.recipient_label)} <span class="text-slate-500">(${esc(d.channel)})</span></span><span class="text-${d.status==='acknowledged'?'emerald':'slate'}-400">${esc(d.status)}${d.last_error?' · '+esc(d.last_error):''}</span></div>`).join('')}</div>
-      ${s.status==='open' ? `<button onclick="resolveSos('${s.id}')" class="btn bg-emerald-600 mt-2">Mark resolved</button>` : ''}`;
+      <div class="pt-2">${s.deliveries.map(d => `<div class="flex justify-between text-xs border-b border-slate-200 py-1"><span>${esc(d.recipient_label)} <span class="text-slate-500">(${esc(d.channel)})</span></span><span class="text-${d.status==='acknowledged'?'blue':'slate'}-400">${esc(d.status)}${d.last_error?' · '+esc(d.last_error):''}</span></div>`).join('')}</div>
+      ${s.status==='open' ? `<button onclick="resolveSos('${s.id}')" class="btn bg-blue-600 mt-2">Mark resolved</button>` : ''}`;
     $('sos-modal').classList.remove('hidden');
   } catch (err) { alert(err.message); }
 }
@@ -1393,7 +1396,7 @@ async function fireSos() {
       body:{ ...(location || {}), notes:'Emergency help requested via ElderGuard SOS.' }
     });
     startSiren(true);
-    speak('Emergency request sent to your contacts and participating facilities.');
+    speak(window.ElderGuardI18n ? ElderGuardI18n.t('sos_voice') : 'Emergency request sent to your contacts and participating facilities.');
     if (Notification.permission === 'granted') new Notification('ElderGuard SOS sent', { body: res.warning });
     await refresh();
     await openSos(res.sos.id);
@@ -1406,11 +1409,11 @@ function setupSosHold() {
   const start = () => {
     if (state.sosHoldTimer) return;
     ring.classList.add('active');
-    $('sos-hint').textContent = 'Keep holding...';
+    $('sos-hint').textContent = window.ElderGuardI18n ? ElderGuardI18n.t('sos_holding') : 'Keep holding...';
     state.sosHoldTimer = setTimeout(() => {
       ring.classList.remove('active');
       state.sosHoldTimer = null;
-      $('sos-hint').textContent = 'Sending emergency request...';
+      $('sos-hint').textContent = window.ElderGuardI18n ? ElderGuardI18n.t('sos_sending') : 'Sending emergency request...';
       fireSos();
     }, 2000);
   };
@@ -1418,7 +1421,7 @@ function setupSosHold() {
     if (state.sosHoldTimer) clearTimeout(state.sosHoldTimer);
     state.sosHoldTimer = null;
     ring.classList.remove('active');
-    $('sos-hint').textContent = 'Press and hold for 2 seconds';
+    $('sos-hint').textContent = window.ElderGuardI18n ? ElderGuardI18n.t('press_hold') : 'Press and hold for 2 seconds';
   };
   btn.addEventListener('pointerdown', start);
   ['pointerup','pointerleave','pointercancel'].forEach(evt => btn.addEventListener(evt, cancel));
@@ -1465,8 +1468,14 @@ function stopSiren() {
 function speak(message) {
   try {
     if (!('speechSynthesis' in window)) return;
+    const utterance = new SpeechSynthesisUtterance(message);
+    const lang = window.ElderGuardI18n ? ElderGuardI18n.current : 'en';
+    utterance.lang = lang === 'bn' ? 'bn-BD' : lang === 'hi' ? 'hi-IN' : 'en-US';
+    const voices = speechSynthesis.getVoices();
+    const match = voices.find(v => v.lang.toLowerCase().startsWith(utterance.lang.toLowerCase().slice(0, 5)));
+    if (match) utterance.voice = match;
     speechSynthesis.cancel();
-    speechSynthesis.speak(new SpeechSynthesisUtterance(message));
+    speechSynthesis.speak(utterance);
   } catch {}
 }
 
@@ -1478,7 +1487,7 @@ function desktopNotify(title, body) {
 
 function setupSSE() {
   const source = new EventSource('/api/events');
-  source.onopen = () => { $('conn-dot').className = 'w-2 h-2 rounded-full bg-emerald-500'; $('conn-text').textContent = 'Live'; };
+  source.onopen = () => { $('conn-dot').className = 'w-2 h-2 rounded-full bg-blue-500'; $('conn-text').textContent = 'Live'; };
   source.onerror = () => { $('conn-dot').className = 'w-2 h-2 rounded-full bg-amber-400'; $('conn-text').textContent = 'Reconnecting'; };
   source.onmessage = event => {
     let payload; try { payload = JSON.parse(event.data); } catch { return; }
