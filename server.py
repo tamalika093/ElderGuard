@@ -1176,6 +1176,7 @@ def acknowledge_medication(mid):
         if denied:
             return denied
         event = today_event(conn, mid)
+        already_taken = bool(event and event["status"] == "taken")
         if not event:
             conn.execute(
                 "INSERT INTO medication_events (id,medication_id,patient_id,due_at,status,acknowledged_at,acknowledged_by,created_at) "
@@ -1193,8 +1194,9 @@ def acknowledge_medication(mid):
                 "VALUES (?,?,?,?, 'pending',NULL,NULL,?)",
                 (new_id("mev"), mid, pid, (datetime.now() + timedelta(minutes=10)).isoformat(timespec="seconds"), now_iso()),
             )
-        # Keep linked medicine stock in sync when a dose is actually taken.
-        if action == "taken":
+        # Keep linked stock in sync only on the first taken transition today;
+        # repeating the acknowledgement must not consume another dose.
+        if action == "taken" and not already_taken:
             refill_events = features.sync_stock_on_medication_taken(conn, mid)
         add_log(conn, pid, g.user["id"], "med_taken" if action == "taken" else "med_snoozed",
                 f"{g.user['name']} marked '{med['name']}' as {action}.")

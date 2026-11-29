@@ -688,6 +688,20 @@
   // Stock helpers
   // -------------------------------------------------------------------------
 
+  function applyStockResult(res, removedId) {
+    if (res && res.stock) {
+      const next = res.stock;
+      const index = F.stock.findIndex(row => row.id === next.id);
+      if (index >= 0) F.stock[index] = next;
+      else F.stock.push(next);
+      F.stock.sort((a, b) => Number(b.is_low) - Number(a.is_low) ||
+        String(a.name).localeCompare(String(b.name)));
+    } else if (removedId) {
+      F.stock = F.stock.filter(row => row.id !== removedId);
+    }
+    renderFeaturePanels();
+  }
+
   window.egToggleStockForm = function () { $('eg-stock-form-wrap').classList.toggle('hidden'); };
   window.egResetStockForm = function () {
     F.editingStockId = null;
@@ -715,6 +729,7 @@
         : await apiFeature(`/api/patients/${pid()}/stock`, { method: 'POST', body: payload });
       showToast(messageOf(res), '', 'success');
       window.egResetStockForm();
+      applyStockResult(res);
       await refresh();
     } catch (err) { showToast(t('error'), err.message, 'warning'); }
   };
@@ -744,6 +759,7 @@
         method: 'POST', body: { amount, pharmacy_notes: input.dataset.notes || '' }
       });
       showToast(messageOf(res), '', 'success');
+      applyStockResult(res);
       await refresh();
     } catch (err) { showToast(t('error'), err.message, 'warning'); }
   };
@@ -752,6 +768,7 @@
     try {
       const res = await apiFeature(`/api/stock/${id}`, { method: 'DELETE' });
       showToast(messageOf(res), '', 'success');
+      applyStockResult(res, id);
       await refresh();
     } catch (err) { showToast(t('error'), err.message, 'warning'); }
   };
@@ -1160,8 +1177,9 @@
         let payload;
         try { payload = JSON.parse(event.data); } catch (_) { return; }
         if (!payload || payload.type === 'CONNECTED') return;
+        const data = payload.data || {};
         const names = {
-          APPOINTMENT_REMINDER: 'notif_appt_24_title',
+          APPOINTMENT_REMINDER: data.lead_hours === 1 ? 'notif_appt_1_title' : 'notif_appt_24_title',
           REFILL_ALERT: 'notif_refill_title',
           APPOINTMENTS_UPDATED: 'appointments',
           STOCK_UPDATED: 'stock',
@@ -1169,10 +1187,13 @@
         };
         if (names[payload.type]) {
           const message = t(names[payload.type]);
-          if (payload.type === 'APPOINTMENT_REMINDER' || payload.type === 'REFILL_ALERT') {
+          if (payload.type === 'REFILL_ALERT') {
+            showToast(message, t('notif_refill_body', {
+              name: data.name || '', quantity: data.quantity ?? ''
+            }), 'warning');
+          } else if (payload.type === 'APPOINTMENT_REMINDER') {
             showToast(message, t('notif_appt_body', {
-              name: payload.data && payload.data.doctor_name ? payload.data.doctor_name :
-                (payload.data && payload.data.name) || '', hospital: ''
+              name: data.doctor_name || '', hospital: data.hospital || ''
             }), 'warning');
           }
           clearTimeout(F.refreshTimer);

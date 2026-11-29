@@ -277,6 +277,42 @@ class FeatureTestCase(unittest.TestCase):
             f"/api/patients/{self.pid}/stock").get_json()["stock"][0]
         self.assertEqual(current["quantity"], 1.0)
 
+    def test_refill_validation_and_taken_is_idempotent(self):
+        med_res = self.patient["client"].post(
+            f"/api/patients/{self.pid}/medications",
+            json={"name": "Iron", "dose": "1 tablet", "schedule_time": "08:00"},
+        )
+        med_id = med_res.get_json()["medication"]["id"]
+        stock_res = self.patient["client"].post(
+            f"/api/patients/{self.pid}/stock",
+            json={
+                "name": "Iron", "medication_id": med_id, "quantity": 10,
+                "units_per_dose": 1, "daily_consumption": 1, "threshold": 5,
+            },
+        )
+        stock_id = stock_res.get_json()["stock"]["id"]
+
+        zero = self.patient["client"].post(
+            f"/api/stock/{stock_id}/update", json={"amount": 0})
+        self.assertEqual(zero.status_code, 400)
+
+        def quantity():
+            rows = self.patient["client"].get(
+                f"/api/patients/{self.pid}/stock").get_json()["stock"]
+            return next(row["quantity"] for row in rows if row["id"] == stock_id)
+
+        self.patient["client"].post(
+            f"/api/medications/{med_id}/acknowledge", json={"action": "taken"})
+        self.assertEqual(quantity(), 9.0)
+        self.patient["client"].post(
+            f"/api/medications/{med_id}/acknowledge", json={"action": "taken"})
+        self.assertEqual(quantity(), 9.0)
+
+        refill = self.patient["client"].post(
+            f"/api/stock/{stock_id}/update", json={"amount": 4})
+        self.assertEqual(refill.status_code, 200)
+        self.assertEqual(quantity(), 13.0)
+
     # ------------------------------------------------------------------ language
     def test_language_preferences_persist(self):
         res = self.patient["client"].put(

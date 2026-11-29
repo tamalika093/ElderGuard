@@ -1382,6 +1382,8 @@ def refill_stock(sid):
             return denied
         try:
             amount = _number(body.get("amount"), "amount", minimum=0)
+            if not body.get("set_quantity") and amount <= 0:
+                raise ValueError("Refill amount must be greater than zero.")
         except ValueError as exc:
             return _fail(str(exc))
         new_quantity = amount if body.get("set_quantity") else float(row["quantity"] or 0) + amount

@@ -240,8 +240,8 @@ and columns are added. The original database is never mutated by the test suite.
 | DELETE | `/api/appointments/<id>` | Delete an appointment |
 | GET | `/api/patients/<pid>/calendar` | Month calendar (appointments + medication history) |
 | GET/POST | `/api/patients/<pid>/stock` | Medicine stock entries |
-| PUT | `/api/stock/<id>` | Edit stock (`set_quantity` sets an exact amount) |
-| POST | `/api/stock/<id>/update` | Record a refill or adjust quantity |
+| PUT | `/api/stock/<id>` | Edit stock details, including an exact quantity |
+| POST | `/api/stock/<id>/update` | Record a refill (`amount` adds; `set_quantity` sets an exact amount) |
 | DELETE | `/api/stock/<id>` | Remove a stock entry |
 | POST | `/api/alerts/<id>/acknowledge` | Alert acknowledgement |
 | POST | `/api/sos/<id>/acknowledge`, `/respond`, `/resolve` | Emergency status updates |
