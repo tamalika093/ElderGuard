@@ -3,8 +3,8 @@
  * Keeps the app shell cached for faster reopening. It cannot guarantee
  * background audio or push delivery without a native app / FCM integration.
  */
-const CACHE = 'elderguard-v1';
-const SHELL = ['/', '/manifest.json'];
+const CACHE = 'elderguard-v10';
+const SHELL = ['/', '/manifest.json', '/tailwind.js', '/i18n.js', '/features.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));

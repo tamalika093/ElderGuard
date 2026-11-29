@@ -14,151 +14,234 @@
   </style>
   <style>
     :root {
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --brand: #059669;
-      --brand-dark: #047857;
-      --teal: #0d9488;
-      --soft: #f8fafc;
+      --ink: #17243b;
+      --muted: #6f7f95;
+      --line: #e4ebf2;
+      --brand: #1d4ed8;
+      --brand-bright: #3b82f6;
+      --brand-dark: #1e3a8a;
+      --violet: #6366f1;
+      --soft: #f5f8fb;
+      --surface: #ffffff;
+      --shadow-sm: 0 2px 8px rgba(23,36,59,.045);
+      --shadow-md: 0 18px 48px rgba(23,36,59,.075);
+      --shadow-lg: 0 30px 80px rgba(23,36,59,.12);
+      --radius: 20px;
     }
-    html { font-size: 17px; scroll-behavior: smooth; }
+    * { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
     body {
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #ffffff;
+      background: #f4f7fa;
       color: var(--ink);
     }
     body::before {
       content: '';
-      position: fixed;
-      inset: 0 0 auto 0;
-      height: 340px;
-      background: radial-gradient(circle at 12% -10%, rgba(5,150,105,.10), transparent 42%),
-                  radial-gradient(circle at 88% 0%, rgba(13,148,136,.10), transparent 45%);
-      pointer-events: none;
-      z-index: 0;
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 8% -4%, rgba(59,130,246,.13), transparent 34%),
+        radial-gradient(circle at 94% 4%, rgba(99,102,241,.10), transparent 32%),
+        linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62));
+      pointer-events: none; z-index: 0;
     }
     #auth-screen, #app-screen { position: relative; z-index: 1; }
 
-    .brand-mark {
-      background: linear-gradient(135deg, #059669, #0d9488);
-      box-shadow: 0 10px 24px rgba(5,150,105,.24);
-    }
     .auth-card {
-      background: #fff;
-      border: 1px solid rgba(226,232,240,.9);
-      box-shadow: 0 24px 70px rgba(15,23,42,.10), 0 2px 10px rgba(15,23,42,.04);
+      position: relative; overflow: hidden;
+      background: rgba(255,255,255,.96);
+      border: 1px solid #dce7ee;
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(18px);
     }
+    .auth-card::before {
+      content: ''; position: absolute; width: 280px; height: 280px;
+      border-radius: 999px; right: -120px; top: -130px;
+      background: radial-gradient(circle, rgba(59,130,246,.22), transparent 68%);
+    }
+    .auth-card > * { position: relative; z-index: 1; }
+    .auth-tab {
+      padding: .62rem 1rem; border-radius: 12px; font-size: .88rem; font-weight: 800;
+      color: var(--muted); transition: .18s ease;
+    }
+    .auth-tab.active { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-bright)); box-shadow: 0 8px 18px rgba(29,78,216,.2); }
+    .auth-submit {
+      width: 100%; padding: .85rem 1rem; border-radius: 14px;
+      color: #fff; font-weight: 850; letter-spacing: .01em;
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      box-shadow: 0 14px 30px rgba(29,78,216,.25);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .auth-submit:hover { transform: translateY(-1px); box-shadow: 0 18px 36px rgba(29,78,216,.3); }
+
     .app-header {
-      background: rgba(255,255,255,.92);
-      box-shadow: 0 1px 0 rgba(226,232,240,.9), 0 8px 24px rgba(15,23,42,.035);
+      background: rgba(255,255,255,.84);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(226,232,240,.92);
+      box-shadow: 0 8px 30px rgba(23,36,59,.04);
     }
     .header-icon {
-      width: 2.2rem; height: 2.2rem;
+      width: 2.35rem; height: 2.35rem;
       display: grid; place-items: center;
-      border-radius: .75rem;
-      border: 1px solid var(--line);
-      background: #fff;
+      border-radius: 12px; border: 1px solid var(--line);
+      background: #fff; color: #475569;
       transition: .18s ease;
     }
-    .header-icon:hover { transform: translateY(-1px); border-color: #99f6e4; background: #f0fdfa; }
+    .header-icon:hover { transform: translateY(-1px); border-color: #93c5fd; background: #eff6ff; }
+    .bell-icon { width: 1.15rem; height: 1.15rem; }
+    .notif-dot {
+      display: inline-block; width: .55rem; height: .55rem; border-radius: 999px;
+      background: var(--brand-bright); box-shadow: 0 0 0 3px rgba(59,130,246,.14);
+    }
     .header-account {
       display: flex; align-items: center; gap: .5rem;
-      padding: .28rem .6rem .28rem .3rem;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #fff;
+      padding: .28rem .7rem .28rem .28rem;
+      border-radius: 999px; border: 1px solid var(--line);
+      background: #fff; transition: .18s ease;
+    }
+    .header-account:hover { border-color: #bfdbfe; box-shadow: 0 6px 18px rgba(29,78,216,.12); }
+    .avatar {
+      width: 2.1rem; height: 2.1rem; display: grid; place-items: center;
+      border-radius: 999px; font-size: .78rem; font-weight: 850;
+      color: var(--brand-dark); background: linear-gradient(135deg, #dbeafe, #c7d2fe);
+      border: 1px solid #bfdbfe;
+    }
+    .avatar-lg { width: 3.6rem; height: 3.6rem; font-size: 1.15rem; }
+    .role-badge { border-radius: 999px; background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+
+    .app-layout {
+      display: grid; grid-template-columns: 246px minmax(0,1fr);
+      gap: 24px; max-width: 1440px; margin: 0 auto;
+      padding: 24px 24px 56px; align-items: start;
+    }
+    .app-sidebar {
+      position: sticky; top: 92px;
+      border-radius: 24px; padding: 18px;
+      background: linear-gradient(165deg, #ffffff, #f7fbfb);
+      border: 1px solid var(--line); box-shadow: var(--shadow-md);
+    }
+    .side-label {
+      font-size: .67rem; font-weight: 850; letter-spacing: .14em;
+      text-transform: uppercase; color: #94a3b8; margin: 4px 8px 10px;
+    }
+    .side-nav { display: grid; gap: 6px; }
+    .side-nav button {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: .7rem .8rem; border-radius: 13px;
+      border: 1px solid transparent; color: #52627a;
+      font-size: .88rem; font-weight: 750; text-align: left;
       transition: .18s ease;
     }
-    .header-account:hover { border-color: #a7f3d0; box-shadow: 0 6px 18px rgba(5,150,105,.10); }
-    .avatar {
-      width: 2rem; height: 2rem;
-      display: grid; place-items: center;
-      border-radius: 999px;
-      font-size: .78rem; font-weight: 800;
-      color: #047857; background: linear-gradient(135deg, #d1fae5, #ccfbf1);
-      border: 1px solid #a7f3d0;
+    .side-nav button:hover { background: #f1f5ff; color: var(--brand-dark); }
+    .side-nav button.active {
+      color: var(--brand-dark); background: #fff;
+      border-color: #bfdbfe;
+      box-shadow: 0 8px 20px rgba(29,78,216,.10);
     }
-    .avatar-lg { width: 3.5rem; height: 3.5rem; font-size: 1.15rem; }
+    .side-nav button.active::after {
+      content: ''; width: 6px; height: 6px; border-radius: 999px;
+      margin-left: auto; background: var(--brand-bright);
+    }
+    .app-main { min-width: 0; }
+    .app-stack { display: grid; gap: 20px; }
 
     .hero-card {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid #d1fae5;
-      border-radius: 1.5rem;
-      background: linear-gradient(120deg, #ecfdf5 0%, #ffffff 48%, #f0fdfa 100%);
-      padding: 1.35rem 1.4rem;
-      box-shadow: 0 12px 34px rgba(5,150,105,.08);
+      position: relative; overflow: hidden;
+      border: 1px solid #bfdbfe; border-radius: 28px;
+      background: linear-gradient(125deg, #eff6ff 0%, #f8fafc 46%, #eef2ff 100%);
+      padding: 26px 28px; box-shadow: 0 18px 46px rgba(29,78,216,.09);
     }
-    .hero-card::after {
-      content: '';
-      position: absolute; right: -50px; top: -70px;
-      width: 220px; height: 220px; border-radius: 999px;
-      background: radial-gradient(circle, rgba(13,148,136,.14), transparent 65%);
+    .hero-card::before {
+      content: ''; position: absolute; width: 280px; height: 280px;
+      border-radius: 999px; right: -70px; top: -110px;
+      background: radial-gradient(circle at 35% 35%, rgba(59,130,246,.28), transparent 68%);
       pointer-events: none;
     }
-    .eyebrow {
-      font-size: .68rem;
-      font-weight: 800;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      color: var(--brand-dark);
+    .hero-card::after {
+      content: ''; position: absolute; width: 190px; height: 190px;
+      border-radius: 999px; left: -90px; bottom: -120px;
+      background: radial-gradient(circle, rgba(99,102,241,.16), transparent 70%);
+      pointer-events: none;
     }
-    .hero-title { font-size: 1.45rem; font-weight: 850; letter-spacing: -.02em; line-height: 1.2; }
-    .hero-sub { font-size: .88rem; color: var(--muted); max-width: 42rem; }
+    .hero-card > * { position: relative; z-index: 1; }
+    .eyebrow {
+      font-size: .68rem; font-weight: 850; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--brand-dark);
+    }
+    .hero-title { font-size: clamp(1.5rem,2.6vw,2rem); font-weight: 850; letter-spacing: -.03em; line-height: 1.16; }
+    .hero-sub { font-size: .9rem; color: #5c6b80; max-width: 44rem; line-height: 1.55; }
+    .hero-progress {
+      min-width: 250px; border-radius: 18px; padding: 14px 16px;
+      background: rgba(255,255,255,.76); border: 1px solid rgba(255,255,255,.95);
+      box-shadow: 0 10px 26px rgba(23,36,59,.06);
+    }
 
     .card {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 1.15rem;
-      padding: 1.1rem;
-      box-shadow: 0 2px 5px rgba(15,23,42,.03), 0 14px 34px rgba(15,23,42,.035);
+      background: #fff; border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow-sm);
       transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     }
-    .card:hover { transform: translateY(-1px); box-shadow: 0 6px 12px rgba(15,23,42,.04), 0 20px 44px rgba(15,23,42,.05); }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .9rem; }
-    .card-head h2 { font-weight: 750; font-size: .98rem; letter-spacing: -.01em; }
+    .card:hover { transform: translateY(-2px); border-color: #d3e6e2; box-shadow: var(--shadow-md); }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+      margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #eef2f6;
+    }
+    .card-head h2 { display: flex; align-items: center; gap: .65rem; font-weight: 820; font-size: 1rem; letter-spacing: -.015em; }
+    .card-action {
+      border-radius: 11px; padding: .42rem .72rem; font-size: .78rem; font-weight: 820;
+      color: var(--brand-dark); background: #eff6ff; border: 1px solid #bfdbfe;
+      transition: .16s ease;
+    }
+    .card-action:hover { background: #dbeafe; transform: translateY(-1px); }
     .soft-card {
       background: linear-gradient(180deg, #f8fafc, #ffffff);
-      border: 1px solid var(--line);
-      border-radius: .95rem;
-      padding: .85rem;
+      border: 1px solid var(--line); border-radius: 15px; padding: 14px;
+    }
+    .empty-state {
+      border: 1px dashed #cbd5e1; border-radius: 14px; padding: 16px;
+      background: linear-gradient(180deg, #f8fafc, #ffffff);
+      color: var(--muted); font-size: .88rem; line-height: 1.5;
     }
 
     .stat-card {
-      display: flex; align-items: center; gap: .8rem;
-      background: #fff; border: 1px solid var(--line);
-      border-radius: 1rem; padding: .85rem 1rem;
-      box-shadow: 0 8px 24px rgba(15,23,42,.035);
+      display: flex; align-items: center; gap: .9rem;
+      background: linear-gradient(180deg, #fff, #f8fbff);
+      border: 1px solid var(--line); border-radius: 19px; padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: transform .18s ease, box-shadow .18s ease;
     }
-    .stat-icon {
-      width: 2.5rem; height: 2.5rem; border-radius: .8rem;
-      display: grid; place-items: center; font-size: 1.1rem;
-      background: #ecfdf5; border: 1px solid #a7f3d0;
-    }
-    .stat-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
-    .stat-value { font-size: 1.25rem; font-weight: 850; line-height: 1.1; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .stat-label { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; font-weight: 800; }
+    .stat-value { font-size: 1.45rem; font-weight: 850; line-height: 1.1; letter-spacing: -.02em; }
 
     .field {
-      width: 100%; background: #fff; border: 1px solid #cbd5e1;
-      border-radius: .65rem; padding: .62rem .78rem;
+      width: 100%; background: #fbfdff; border: 1px solid #d9e2ec;
+      border-radius: 12px; padding: .68rem .82rem;
       font-size: .88rem; color: var(--ink);
-      transition: border-color .15s ease, box-shadow .15s ease;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
     }
-    .field:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(5,150,105,.13); }
-    .field-label { display: block; font-size: .7rem; font-weight: 750; color: var(--muted); margin-bottom: .3rem; text-transform: uppercase; letter-spacing: .05em; }
+    .field:focus { outline: none; background: #fff; border-color: var(--brand-bright); box-shadow: 0 0 0 3px rgba(59,130,246,.14); }
+    .field-label { display: block; font-size: .7rem; font-weight: 800; color: var(--muted); margin-bottom: .35rem; text-transform: uppercase; letter-spacing: .05em; }
 
-    .pill { display: inline-flex; align-items: center; gap: .25rem; padding: .17rem .52rem; border-radius: .45rem; font-size: .72rem; font-weight: 750; }
-    .btn { padding: .52rem .85rem; border-radius: .65rem; font-weight: 750; font-size: .82rem; transition: .16s ease; }
+    .pill { display: inline-flex; align-items: center; gap: .25rem; padding: .22rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 780; }
+    .btn { padding: .58rem .9rem; border-radius: 12px; font-weight: 800; font-size: .82rem; transition: .16s ease; }
     .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; box-shadow: 0 8px 18px rgba(5,150,105,.18); }
+    .btn-primary { background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff; box-shadow: 0 10px 22px rgba(29,78,216,.20); }
     .btn-secondary { background: #f1f5f9; color: #334155; border: 1px solid var(--line); }
-    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; box-shadow: 0 10px 24px rgba(239,68,68,.25); }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; box-shadow: 0 10px 24px rgba(239,68,68,.22); }
     .btn-ghost { background: #fff; border: 1px solid var(--line); color: #475569; }
+    .icon-button { border-radius: 11px; padding: .5rem .7rem; font-size: .78rem; font-weight: 800; color: #64748b; background: #f8fafc; border: 1px solid var(--line); }
 
-    .progress-track { height: .5rem; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #059669, #14b8a6); transition: width .4s ease; }
+    .progress-track { height: .55rem; border-radius: 999px; background: #e6edf3; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1d4ed8, #3b82f6, #6366f1); transition: width .4s ease; }
 
+    .sos-card {
+      border-radius: 24px; border: 1px solid #fecaca;
+      background: linear-gradient(180deg, #fff1f2, #fff 78%);
+      box-shadow: 0 20px 46px rgba(225,29,72,.12);
+      text-align: center; padding: 22px;
+    }
     .hold-ring { transition: transform 2s linear; transform: scale(1); }
     .hold-ring.active { transform: scale(1.35); }
     .sos-button {
@@ -174,32 +257,40 @@
 
     .panel {
       background: #fff; border: 1px solid var(--line);
-      border-radius: 1.1rem; box-shadow: 0 24px 60px rgba(15,23,42,.14);
+      border-radius: 20px; box-shadow: 0 26px 64px rgba(23,36,59,.14);
     }
     .notif-item { border-left: 3px solid transparent; transition: .16s ease; }
-    .notif-item.unread { border-left-color: #059669; background: #f0fdfa; }
+    .notif-item.unread { border-left-color: var(--brand-bright); background: #eff6ff; }
     .notif-item:hover { background: #f8fafc; }
+
+    @media (max-width: 880px) {
+      .app-layout { grid-template-columns: minmax(0,1fr); padding: 18px 16px 44px; }
+      .app-sidebar { display: none; }
+    }
     @media (max-width: 640px) {
-      .hero-title { font-size: 1.25rem; }
+      .hero-title { font-size: 1.4rem; }
+      .hero-card { padding: 20px; }
+      .card { padding: 16px; border-radius: 17px; }
+      .stat-card { padding: 14px; }
       .header-account span:last-child { display: none; }
+      .side-label { display: none; }
     }
   </style>
 </head>
-<body class="min-h-screen bg-white text-slate-900 selection:bg-emerald-500/30">
+<body class="min-h-screen text-slate-900 selection:bg-blue-500/30">
 
 <!-- ===================== AUTH SCREEN ===================== -->
 <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
   <div class="auth-card w-full max-w-lg rounded-3xl p-6 sm:p-8">
     <div class="flex items-center gap-3 mb-6">
-      <div class="brand-mark w-12 h-12 rounded-2xl grid place-items-center text-2xl">🛡️</div>
       <div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Elder<span class="text-emerald-600">Guard</span></h1>
+        <h1 class="text-2xl font-extrabold tracking-tight">Elder<span class="text-blue-600">Guard</span></h1>
         <p class="text-sm text-slate-600">Care Beyond Distance.</p>
       </div>
     </div>
 
     <div class="flex gap-2 mb-5 bg-white p-1 rounded-xl">
-      <button id="tab-login" onclick="setAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">Sign in</button>
+      <button id="tab-login" onclick="setAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white">Sign in</button>
       <button id="tab-register" onclick="setAuthTab('register')" class="flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600">Create account</button>
     </div>
 
@@ -245,7 +336,7 @@
         <label class="text-xs font-semibold text-slate-600">Password</label>
         <div class="relative">
           <input id="password-input" name="password" type="password" required minlength="6" class="field pr-16" placeholder="At least 6 characters" />
-          <button type="button" onclick="togglePassword()" id="password-toggle" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700 hover:text-emerald-800">Show</button>
+          <button type="button" onclick="togglePassword()" id="password-toggle" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-700 hover:text-blue-800">Show</button>
         </div>
       </div>
       <div id="register-phone" class="hidden">
@@ -254,253 +345,356 @@
       </div>
 
       <p id="auth-error" class="text-sm text-rose-600 hidden"></p>
-      <button type="submit" id="auth-submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold">Sign in</button>
+      <button type="submit" id="auth-submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold">Sign in</button>
     </form>
 
   </div>
 </div>
 
 <!-- ===================== MAIN APP ===================== -->
-<div id="app-screen" class="hidden min-h-screen flex flex-col">
+<div id="app-screen" class="hidden min-h-screen">
   <header class="app-header sticky top-0 z-40 px-4 py-3">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="brand-mark w-9 h-9 rounded-xl grid place-items-center text-lg">🛡️</div>
         <div>
-          <h1 class="font-extrabold leading-tight tracking-tight">Elder<span class="text-emerald-600">Guard</span></h1>
-          <p class="text-[11px] text-slate-500" id="header-subtitle">Care Beyond Distance</p>
+          <h1 class="font-extrabold leading-tight tracking-tight text-lg">Elder<span class="text-blue-600">Guard</span></h1>
+          <p class="text-[11px] text-slate-500" id="header-subtitle" data-i18n="tagline">Care Beyond Distance</p>
         </div>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <select id="patient-selector" onchange="selectPatient(this.value)" class="hidden bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
-        <span id="role-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 border border-slate-300"></span>
+        <select id="patient-selector" onchange="selectPatient(this.value)" class="hidden bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold"></select>
+        <span id="role-badge" class="role-badge px-3 py-1 text-xs font-extrabold border"></span>
         <span class="hidden sm:flex items-center gap-1.5 text-xs text-slate-600">
           <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="conn-text">Connecting</span>
         </span>
-        <button onclick="toggleNotifications()" class="header-icon relative" title="Notifications" aria-label="Notifications">
-          🔔<span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold grid place-items-center">0</span>
+        <button id="calendar-toggle" onclick="egToggleCalendar()" class="icon-button" aria-expanded="false" aria-controls="calendar-dropdown" data-i18n="calendar">Calendar</button>
+        <button onclick="toggleNotifications()" class="header-icon relative" title="Notifications" aria-label="Notifications" data-i18n-title="notifications" data-i18n-aria-label="notifications">
+          <svg class="bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10 21h4" />
+          </svg>
+          <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold grid place-items-center">0</span>
         </button>
         <button onclick="openProfileModal()" class="header-account" title="View profile">
           <span id="header-avatar" class="avatar">EG</span>
           <span id="header-name" class="text-xs font-bold text-slate-700">Account</span>
         </button>
-        <button onclick="logout()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200">Sign out</button>
+        <button onclick="logout()" class="icon-button" data-i18n="sign_out">Sign out</button>
       </div>
     </div>
   </header>
 
   <div id="notification-panel" class="hidden fixed right-3 top-20 z-50 w-[min(24rem,calc(100vw-1.5rem))] panel p-3">
     <div class="flex items-center justify-between gap-2 mb-2">
-      <div><p class="font-bold">Notifications</p><p id="notif-subtitle" class="text-[11px] text-slate-500">You're up to date</p></div>
+      <div><p class="font-bold" data-i18n="notifications">Notifications</p><p id="notif-subtitle" class="text-[11px] text-slate-500">You're up to date</p></div>
       <div class="flex gap-2">
-        <button onclick="markAllRead()" class="text-[11px] text-emerald-700 font-bold">Mark all read</button>
+        <button onclick="markAllRead()" class="text-[11px] text-blue-700 font-bold" data-i18n="mark_all_read">Mark all read</button>
         <button onclick="toggleNotifications()" class="text-slate-500 text-lg leading-none">&times;</button>
       </div>
     </div>
     <div id="notification-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
   </div>
 
-  <div id="honesty-banner" class="bg-indigo-50 border-b border-indigo-200 px-4 py-2 text-center text-xs text-indigo-800">
-    Alerts sound <strong>only while this page is open</strong>. Browsers cannot guarantee audio when closed or locked; reliable background alarms need a native app with FCM. SOS sends a <strong>request</strong> to contacts and participating facilities — this app does not dispatch ambulances.
-    <button onclick="document.getElementById('honesty-banner').classList.add('hidden')" class="ml-2 underline">Got it</button>
+  <div id="calendar-dropdown" class="calendar-dropdown hidden fixed right-3 top-20 z-50 w-[min(31rem,calc(100vw-1.5rem))] max-h-[calc(100vh-6rem)] overflow-y-auto panel p-2.5">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <div>
+        <p class="font-bold" data-i18n="calendar">Calendar</p>
+        <p id="eg-calendar-month" class="text-[11px] text-slate-500"></p>
+        <p id="eg-selected-date" class="text-[11px] text-blue-700"></p>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="egMonth(-1)" class="btn btn-secondary text-xs" aria-label="Previous month">&larr;</button>
+        <button onclick="egMonth(0)" class="btn btn-secondary text-xs" data-i18n="today">Today</button>
+        <button onclick="egMonth(1)" class="btn btn-secondary text-xs" aria-label="Next month">&rarr;</button>
+        <button onclick="egToggleCalendar(false)" class="text-slate-500 text-lg leading-none" aria-label="Close calendar">&times;</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-7 gap-1 mb-1 text-center text-[10px] font-extrabold uppercase text-slate-400">
+      <span data-i18n="sun">Sun</span><span data-i18n="mon">Mon</span><span data-i18n="tue">Tue</span>
+      <span data-i18n="wed">Wed</span><span data-i18n="thu">Thu</span><span data-i18n="fri">Fri</span><span data-i18n="sat">Sat</span>
+    </div>
+    <div id="eg-calendar-grid" class="grid grid-cols-7 gap-1"></div>
+    <div class="mt-3">
+      <p class="text-xs font-extrabold text-slate-500 mb-2" data-i18n="selected_date">Selected date</p>
+      <div id="eg-calendar-details" class="space-y-2 max-h-[24vh] overflow-y-auto"></div>
+    </div>
   </div>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6">
-    <!-- CAREGIVER -->
-    <section id="view-caregiver" class="hidden space-y-5">
-      <div class="hero-card">
-        <div class="flex flex-wrap items-center justify-between gap-4 relative">
-          <div>
-            <p class="eyebrow">Caregiver workspace</p>
-            <h2 id="caregiver-greeting" class="hero-title mt-1">Your care dashboard</h2>
-            <p class="hero-sub mt-1">Plan medicines, send instant family alerts, and watch emergency status in one calm place.</p>
-          </div>
-          <button onclick="openProfileModal()" class="btn btn-ghost">👤 View profile</button>
-        </div>
-      </div>
-      <div class="grid sm:grid-cols-3 gap-4">
-        <div class="stat-card"><span class="stat-icon">💊</span><div><p class="stat-label">Medicines</p><p id="stat-meds" class="stat-value">0</p></div></div>
-        <div class="stat-card"><span class="stat-icon">👨‍👩‍👧</span><div><p class="stat-label">Active patients</p><p id="stat-patients" class="stat-value">0</p></div></div>
-        <div class="stat-card"><span class="stat-icon">🚨</span><div><p class="stat-label">Open emergencies</p><p id="stat-open-sos" class="stat-value">0</p></div></div>
-      </div>
-      <div class="grid md:grid-cols-2 gap-5">
-        <div class="card">
-          <div class="card-head"><h2>💊 Today's medicines</h2><button onclick="toggleAddMed()" class="text-emerald-600 text-sm font-semibold">+ Add</button></div>
-          <form id="add-med-form" onsubmit="addMedication(event)" class="hidden space-y-2 bg-white p-3 rounded-xl mb-3">
-            <input name="name" class="field" placeholder="Medicine name" required />
-            <div class="grid grid-cols-2 gap-2">
-              <input name="dose" class="field" placeholder="Dose, e.g. 500mg" />
-              <input name="schedule_time" type="time" class="field" value="09:00" required />
+  <div id="honesty-banner" class="bg-indigo-50 border-b border-indigo-200 px-4 py-2 text-center text-xs text-indigo-800">
+    Alerts sound <strong>only while this page is open</strong>. Browsers cannot guarantee audio when closed or locked; reliable background alarms need a native app with FCM. SOS sends a <strong>request</strong> to contacts and participating facilities — this app does not dispatch ambulances.
+    <button onclick="document.getElementById('honesty-banner').classList.add('hidden')" class="ml-2 underline" data-i18n="got_it">Got it</button>
+  </div>
+
+  <div id="eg-refill-banner" role="alert" aria-live="polite" class="hidden mx-4 mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-800"></div>
+
+  <div class="app-layout">
+    <aside class="app-sidebar" id="app-sidebar">
+      <p class="side-label" data-i18n="care_plan">Care plan</p>
+      <nav class="side-nav" aria-label="Care plan">
+        <button type="button" data-eg-nav="overview" class="active" onclick="egTab('overview')">
+          <span data-i18n="overview">Overview</span>
+        </button>
+      </nav>
+      <p class="side-label mt-5" data-i18n="health_tools">Health tools</p>
+      <nav class="side-nav" id="eg-side-feature-nav" aria-label="Health tools">
+        <button type="button" data-eg-nav="medicines" onclick="egTab('medicines')">
+          <span data-i18n="medicines">Medicines</span>
+        </button>
+        <button type="button" data-eg-nav="appointments" onclick="egTab('appointments')">
+          <span data-i18n="appointments">Appointments</span>
+        </button>
+        <button type="button" data-eg-nav="stock" onclick="egTab('stock')">
+          <span data-i18n="stock">Medicine stock</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="app-main">
+      <!-- CAREGIVER -->
+      <section id="view-caregiver" class="hidden app-stack">
+        <div class="hero-card">
+          <div class="flex flex-wrap items-center justify-between gap-5 relative">
+            <div class="max-w-2xl">
+              <p class="eyebrow" data-i18n="caregiver_workspace">Caregiver workspace</p>
+              <h2 id="caregiver-greeting" class="hero-title mt-2">Your care dashboard</h2>
+              <p class="hero-sub mt-2" data-i18n="caregiver_sub">Plan medicines, appointments and refills in one calm place.</p>
             </div>
-            <input name="instructions" class="field" placeholder="Instructions" />
-            <button class="w-full py-2 rounded-lg bg-emerald-600 font-bold text-sm">Save schedule</button>
-          </form>
-          <div id="caregiver-meds" class="space-y-2"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><h2>⚡ Instant family alert</h2><span class="text-xs text-slate-500">One tap, sent now</span></div>
-          <div class="space-y-3">
-            <div id="alert-types" class="flex flex-wrap gap-2"></div>
-            <input id="alert-message" class="field" placeholder="Optional message" />
-            <button onclick="sendAlert()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-extrabold shadow-lg shadow-amber-200/60">Send alert</button>
-            <p class="text-[11px] text-slate-500">Delivery status is shown in activity. In-app delivery is instant while the patient's page is open.</p>
+            <div class="flex items-center gap-3">
+              <div class="hero-progress hidden sm:block">
+                <p class="stat-label" data-i18n="care_plan">Care plan</p>
+                <p class="text-sm font-extrabold mt-1">ElderGuard</p>
+              </div>
+              <button onclick="openProfileModal()" class="btn btn-ghost" data-i18n="view_profile">View profile</button>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-5">
-        <div class="card">
-          <div class="card-head"><h2>🚨 Emergency status</h2><button onclick="refresh()" class="text-xs text-slate-600">Refresh</button></div>
-          <div id="caregiver-sos" class="space-y-2"></div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="stat-card"><div><p class="stat-label" data-i18n="medicines_count">Medicines</p><p id="stat-meds" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="active_patients">Active patients</p><p id="stat-patients" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="open_emergencies">Open emergencies</p><p id="stat-open-sos" class="stat-value">0</p></div></div>
         </div>
-        <div class="card">
-          <div class="card-head"><h2>👨‍👩‍👧 Family connection</h2></div>
-          <p class="text-xs text-slate-600 mb-2">Ask the patient for their invite code, then enter it here.</p>
-          <div id="caregiver-family" class="space-y-2"></div>
-          <form id="family-request-form" onsubmit="requestFamily(event)" class="mt-3 flex gap-2">
-            <input name="code" class="field" placeholder="Enter patient's invite code" required />
-            <button class="btn bg-emerald-600 shrink-0">Request</button>
-          </form>
-          <p class="text-[11px] text-slate-500 mt-2">Access becomes active only after the patient approves your request.</p>
-        </div>
-        <div class="card">
-          <div class="card-head"><h2>👤 My profile</h2><button onclick="openProfileModal()" class="text-emerald-600 text-sm font-semibold">Open</button></div>
-          <div id="caregiver-profile-summary" class="text-sm space-y-2"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>📜 Recent activity</h2></div>
-        <div id="caregiver-activity" class="space-y-1 text-sm"></div>
-      </div>
-    </section>
-
-    <!-- PATIENT -->
-    <section id="view-patient" class="hidden space-y-5">
-      <div class="hero-card">
-        <div class="flex flex-wrap items-center justify-between gap-4 relative">
-          <div>
-            <p class="eyebrow">Patient home</p>
-            <h2 id="patient-greeting" class="hero-title mt-1">Good day</h2>
-            <p class="hero-sub mt-1">Your medicines, family messages and emergency help — all in one reassuring place.</p>
-          </div>
-          <div class="w-full sm:w-64">
-            <div class="flex justify-between text-xs text-slate-600 mb-1"><span>Today's progress</span><span id="patient-adherence-text" class="font-bold text-emerald-700">0 / 0</span></div>
-            <div class="progress-track"><div id="patient-progress" class="progress-fill" style="width:0%"></div></div>
-          </div>
-        </div>
-      </div>
-      <div class="grid md:grid-cols-[1fr_320px] gap-5">
-        <div class="space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
           <div class="card">
-            <div class="card-head"><h2>💊 My medicines today</h2><span id="adherence" class="text-sm text-emerald-600"></span></div>
-            <div id="patient-meds" class="space-y-3"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><h2>🔔 Messages from family</h2></div>
-            <div id="patient-alerts" class="space-y-2"></div>
-          </div>
-        </div>
-
-        <div class="space-y-5">
-          <div class="rounded-3xl border-4 border-red-500/60 bg-gradient-to-b from-red-50 to-white p-5 text-center shadow-2xl">
-            <p class="text-xs uppercase tracking-widest text-red-700 font-bold mb-3">Emergency</p>
-            <button id="sos-hold" class="sos-button relative w-44 h-44 mx-auto rounded-full active:scale-95 text-white font-black text-3xl select-none touch-none">
-              <span class="hold-ring absolute -inset-2 rounded-full border-4 border-red-300/70" id="sos-ring"></span>
-              <span class="relative">SOS</span>
-            </button>
-            <p id="sos-hint" class="text-xs text-red-700 mt-4">Press and hold for 2 seconds</p>
-            <p class="text-[11px] text-slate-600 mt-2">Shares your location with approved contacts and nearby participating facilities.</p>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><h2>👤 My profile</h2><button onclick="openProfileModal()" class="text-emerald-600 text-sm font-semibold">View / Edit</button></div>
-            <div id="patient-profile-summary" class="text-sm space-y-2"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><h2>🩺 Medical ID</h2><button onclick="toggleProfile()" class="text-emerald-600 text-sm font-semibold">Edit</button></div>
-            <form id="profile-form" onsubmit="saveProfile(event)" class="hidden space-y-2">
-              <input name="blood_group" class="field" placeholder="Blood group" />
-              <input name="allergies" class="field" placeholder="Allergies (comma separated)" />
-              <input name="conditions" class="field" placeholder="Conditions" />
-              <input name="doctor_name" class="field" placeholder="Doctor name" />
-              <input name="doctor_phone" class="field" placeholder="Doctor phone" />
-              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="share_medical" class="w-4 h-4" /> Share medical info in an SOS</label>
-              <button class="w-full py-2 rounded-lg bg-emerald-600 font-bold text-sm">Save</button>
+            <div class="card-head">
+              <h2><span data-i18n="todays_meds">Today's medicines</span></h2>
+              <button onclick="toggleAddMed()" class="card-action" data-i18n="add">+ Add</button>
+            </div>
+            <form id="add-med-form" onsubmit="addMedication(event)" class="hidden space-y-3 soft-card mb-3">
+              <input name="name" class="field" placeholder="Medicine name" data-i18n-placeholder="med_name" required />
+              <div class="grid grid-cols-2 gap-2">
+                <input name="dose" class="field" placeholder="Dose, e.g. 500mg" data-i18n-placeholder="dosage" />
+                <input name="schedule_time" type="time" class="field" value="09:00" required />
+              </div>
+              <input name="instructions" class="field" placeholder="Instructions" data-i18n-placeholder="instructions" />
+              <button class="btn btn-primary w-full">Save schedule</button>
             </form>
-            <div id="profile-view" class="text-sm space-y-1"></div>
+            <div id="caregiver-meds" class="space-y-2"></div>
           </div>
 
           <div class="card">
-            <div class="card-head"><h2>📱 Emergency contacts</h2></div>
-            <div id="contacts-list" class="space-y-2 text-sm"></div>
-            <form id="contact-form" onsubmit="addContact(event)" class="mt-3 space-y-2">
-              <input name="name" class="field" placeholder="Contact name" required />
-              <input name="phone" class="field" placeholder="Phone number" required />
-              <input name="relation" class="field" placeholder="Relation" />
-              <button class="w-full py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold text-sm">Add contact</button>
+            <div class="card-head">
+              <h2><span data-i18n="instant_alert">Instant family alert</span></h2>
+              <span class="text-xs text-slate-500" data-i18n="one_tap">One tap, sent now</span>
+            </div>
+            <div class="space-y-3">
+              <div id="alert-types" class="flex flex-wrap gap-2"></div>
+              <input id="alert-message" class="field" placeholder="Optional message" data-i18n-placeholder="optional_message" />
+              <button onclick="sendAlert()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-extrabold shadow-lg shadow-amber-200/60">Send alert</button>
+              <p class="text-[11px] text-slate-500">Delivery status is shown in activity. In-app delivery is instant while the patient's page is open.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-5">
+          <div class="card">
+            <div class="card-head">
+              <h2><span data-i18n="emergency_status">Emergency status</span></h2>
+              <div class="flex gap-2">
+                <button onclick="clearCaregiverSos()" class="card-action" data-i18n="clear_requests">Clear</button>
+                <button onclick="refresh()" class="icon-button" data-i18n="refresh">Refresh</button>
+              </div>
+            </div>
+            <div id="caregiver-sos" class="space-y-2"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2><span data-i18n="family_connection">Family connection</span></h2></div>
+            <p class="text-xs text-slate-600 mb-2">Ask the patient for their invite code, then enter it here.</p>
+            <div id="caregiver-family" class="space-y-2"></div>
+            <form id="family-request-form" onsubmit="requestFamily(event)" class="mt-3 flex gap-2">
+              <input name="code" class="field" placeholder="Enter patient's invite code" required />
+              <button class="btn btn-primary shrink-0">Request</button>
             </form>
+            <p class="text-[11px] text-slate-500 mt-2">Access becomes active only after the patient approves your request.</p>
           </div>
-
           <div class="card">
-            <div class="card-head"><h2>🔗 Family access</h2></div>
-            <button onclick="generateInvite()" class="w-full py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-semibold text-sm">Generate invite code</button>
-            <p id="invite-code" class="text-center font-mono text-lg text-emerald-600 mt-2"></p>
-            <p class="text-[11px] text-slate-500 mt-1">Share this code with your caregiver. When they enter it, their request will appear below for you to approve.</p>
-            <div id="family-requests" class="mt-3 space-y-2"></div>
+            <div class="card-head">
+              <h2><span data-i18n="my_profile">My profile</span></h2>
+              <button onclick="openProfileModal()" class="card-action" data-i18n="view_profile">Open</button>
+            </div>
+            <div id="caregiver-profile-summary" class="text-sm space-y-2"></div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- PROVIDER -->
-    <section id="view-provider" class="hidden space-y-5">
-      <div class="hero-card">
-        <div class="flex flex-wrap items-center justify-between gap-4 relative">
-          <div>
-            <p class="eyebrow">Provider workspace</p>
-            <h2 id="provider-greeting" class="hero-title mt-1">Facility request desk</h2>
-            <p class="hero-sub mt-1">Review SOS requests routed to your registered desk. Acknowledge or decline only — no dispatch is performed.</p>
+        <div class="card">
+          <div class="card-head">
+            <h2><span data-i18n="recent_activity">Recent activity</span></h2>
+            <button onclick="clearCaregiverActivity()" class="card-action" data-i18n="clear_activity">Clear</button>
           </div>
-          <button onclick="openProfileModal()" class="btn btn-ghost">👤 View profile</button>
+          <div id="caregiver-activity" class="space-y-1 text-sm"></div>
         </div>
-      </div>
-      <div class="grid sm:grid-cols-3 gap-4">
-        <div class="stat-card"><span class="stat-icon">🚨</span><div><p class="stat-label">Open requests</p><p id="provider-stat-open" class="stat-value">0</p></div></div>
-        <div class="stat-card"><span class="stat-icon">✅</span><div><p class="stat-label">Acknowledged</p><p id="provider-stat-ack" class="stat-value">0</p></div></div>
-        <div class="stat-card"><span class="stat-icon">📨</span><div><p class="stat-label">Total requests</p><p id="provider-stat-total" class="stat-value">0</p></div></div>
-      </div>
-      <div class="grid md:grid-cols-[1fr_300px] gap-5">
-      <div class="card">
-        <div class="card-head"><h2>🏥 Your facility request desk</h2><button onclick="refresh()" class="text-xs text-slate-600">Refresh</button></div>
-        <div id="provider-facility" class="text-sm text-slate-600"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2>👤 My profile</h2><button onclick="openProfileModal()" class="text-emerald-600 text-sm font-semibold">Open</button></div>
-        <div id="provider-profile-summary" class="text-sm space-y-2"></div>
-      </div>
-      </div>
-      <div class="card">
-        <div class="card-head">
-          <h2>Incoming emergency requests</h2>
-          <span id="provider-count" class="pill bg-slate-100 border border-slate-300 text-slate-700">0 requests</span>
+      </section>
+
+      <!-- PATIENT -->
+      <section id="view-patient" class="hidden app-stack">
+        <div class="hero-card">
+          <div class="flex flex-wrap items-center justify-between gap-5 relative">
+            <div class="max-w-2xl">
+              <p class="eyebrow" data-i18n="patient_home">Patient home</p>
+              <h2 id="patient-greeting" class="hero-title mt-2">Good day</h2>
+              <p class="hero-sub mt-2" data-i18n="patient_sub">Your medicines, appointments and family messages — all in one reassuring place.</p>
+            </div>
+            <div class="hero-progress w-full sm:w-72">
+              <div class="flex justify-between text-xs text-slate-600 mb-2">
+                <span data-i18n="todays_progress">Today's progress</span>
+                <span id="patient-adherence-text" class="font-extrabold text-blue-700">0 / 0</span>
+              </div>
+              <div class="progress-track"><div id="patient-progress" class="progress-fill" style="width:0%"></div></div>
+            </div>
+          </div>
         </div>
-        <p class="text-xs text-amber-700 mb-3">Requests are recorded here for your desk to acknowledge or decline. This never dispatches an ambulance or medical service.</p>
-        <div id="provider-requests" class="space-y-3"></div>
-      </div>
-    </section>
-  </main>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="stat-card"><div><p class="stat-label" data-i18n="medicines_count">Medicines</p><p id="patient-stat-medicines" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="taken_today">Taken today</p><p id="patient-stat-taken" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="new_messages">New messages</p><p id="patient-stat-messages" class="stat-value">0</p></div></div>
+        </div>
+        <div class="grid md:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+          <div id="patient-main-left" class="app-stack">
+            <div class="card">
+              <div class="card-head">
+                <h2><span data-i18n="todays_meds">My medicines today</span></h2>
+                <span id="adherence" class="text-sm text-blue-600"></span>
+              </div>
+              <div id="patient-meds" class="space-y-3"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2><span data-i18n="messages_family">Messages from family</span></h2></div>
+              <div id="patient-alerts" class="space-y-2"></div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div class="card">
+                <div class="card-head"><h2><span data-i18n="emergency_contacts">Emergency contacts</span></h2></div>
+                <div id="contacts-list" class="space-y-2 text-sm"></div>
+                <form id="contact-form" onsubmit="addContact(event)" class="mt-3 space-y-2">
+                  <input name="name" class="field" placeholder="Contact name" data-i18n-placeholder="your_name" required />
+                  <input name="phone" class="field" placeholder="Phone number" data-i18n-placeholder="phone" required />
+                  <input name="relation" class="field" placeholder="Relation" />
+                  <button class="btn btn-secondary w-full">Add contact</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><h2><span data-i18n="family_access">Family access</span></h2></div>
+                <button onclick="generateInvite()" class="btn btn-secondary w-full" data-i18n="generate_invite">Generate invite code</button>
+                <p id="invite-code" class="text-center font-mono text-lg text-blue-600 mt-2"></p>
+                <p class="text-[11px] text-slate-500 mt-1">Share this code with your caregiver. When they enter it, their request will appear below for you to approve.</p>
+                <div id="family-requests" class="mt-3 space-y-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="patient-main-right" class="app-stack">
+            <div class="sos-card">
+              <p class="text-xs uppercase tracking-widest text-red-700 font-bold mb-3" data-i18n="emergency">Emergency</p>
+              <button id="sos-hold" class="sos-button relative w-44 h-44 mx-auto rounded-full active:scale-95 text-white font-black text-3xl select-none touch-none">
+                <span class="hold-ring absolute -inset-2 rounded-full border-4 border-red-300/70" id="sos-ring"></span>
+                <span class="relative">SOS</span>
+              </button>
+              <p id="sos-hint" class="text-xs text-red-700 mt-4" data-i18n="press_hold">Press and hold for 2 seconds</p>
+              <p class="text-[11px] text-slate-600 mt-2">Shares your location with approved contacts and nearby participating facilities.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2><span data-i18n="my_profile">My profile</span></h2>
+                <button onclick="openProfileModal()" class="card-action" data-i18n="edit_profile">View / Edit</button>
+              </div>
+              <div id="patient-profile-summary" class="text-sm space-y-2"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2><span data-i18n="medical_id">Medical ID</span></h2>
+                <button onclick="toggleProfile()" class="card-action" data-i18n="edit">Edit</button>
+              </div>
+              <form id="profile-form" onsubmit="saveProfile(event)" class="hidden space-y-2">
+                <input name="blood_group" class="field" placeholder="Blood group" data-i18n-placeholder="not_set" />
+                <input name="allergies" class="field" placeholder="Allergies (comma separated)" />
+                <input name="conditions" class="field" placeholder="Conditions" />
+                <input name="doctor_name" class="field" placeholder="Doctor name" />
+                <input name="doctor_phone" class="field" placeholder="Doctor phone" />
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="share_medical" class="w-4 h-4" /> Share medical info in an SOS</label>
+                <button class="btn btn-primary w-full">Save</button>
+              </form>
+              <div id="profile-view" class="text-sm space-y-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROVIDER -->
+      <section id="view-provider" class="hidden app-stack">
+        <div class="hero-card">
+          <div class="flex flex-wrap items-center justify-between gap-5 relative">
+            <div class="max-w-2xl">
+              <p class="eyebrow" data-i18n="caregiver_workspace">Provider workspace</p>
+              <h2 id="provider-greeting" class="hero-title mt-2">Facility request desk</h2>
+              <p class="hero-sub mt-2">Review SOS requests routed to your registered desk. Acknowledge or decline only — no dispatch is performed.</p>
+            </div>
+            <button onclick="openProfileModal()" class="btn btn-ghost" data-i18n="view_profile">View profile</button>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="stat-card"><div><p class="stat-label" data-i18n="open_emergencies">Open requests</p><p id="provider-stat-open" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="seen">Acknowledged</p><p id="provider-stat-ack" class="stat-value">0</p></div></div>
+          <div class="stat-card"><div><p class="stat-label" data-i18n="no_requests">Total requests</p><p id="provider-stat-total" class="stat-value">0</p></div></div>
+        </div>
+        <div class="grid md:grid-cols-[1fr_300px] gap-5">
+          <div class="card">
+            <div class="card-head">
+              <h2><span data-i18n="facility_name">Your facility request desk</span></h2>
+              <button onclick="refresh()" class="icon-button" data-i18n="refresh">Refresh</button>
+            </div>
+            <div id="provider-facility" class="text-sm text-slate-600"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2><span data-i18n="my_profile">My profile</span></h2>
+              <button onclick="openProfileModal()" class="card-action" data-i18n="view_profile">Open</button>
+            </div>
+            <div id="provider-profile-summary" class="text-sm space-y-2"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2><span data-i18n="no_requests">Incoming emergency requests</span></h2>
+            <span id="provider-count" class="pill bg-slate-100 border border-slate-300 text-slate-700">0 requests</span>
+          </div>
+          <p class="text-xs text-amber-700 mb-3">Requests are recorded here for your desk to acknowledge or decline. This never dispatches an ambulance or medical service.</p>
+          <div id="provider-requests" class="space-y-3"></div>
+        </div>
+      </section>
+    </main>
+  </div>
 </div>
 
 <!-- SOS DETAIL MODAL -->
 <div id="sos-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur p-4 flex items-center justify-center">
   <div class="bg-white border border-slate-300 rounded-2xl w-full max-w-lg p-5 space-y-3">
     <div class="flex justify-between items-start">
-      <h3 class="text-lg font-bold text-red-600">🚨 Emergency request</h3>
+      <h3 class="text-lg font-bold text-red-600">Emergency request</h3>
       <button onclick="closeSosModal()" class="text-slate-600 text-xl">&times;</button>
     </div>
     <div id="sos-modal-body" class="space-y-2 text-sm"></div>
@@ -545,11 +739,11 @@
 
 <script>
 const ALERT_TYPES = {
-  medicine: '💊 Take Your Medicine',
-  check_phone: '📱 Please Check Your Phone',
-  health_checkin: '❤️ Health Check-In',
-  emergency_call: '🚨 Contact Me Immediately',
-  custom: '✉️ Custom Alert'
+  medicine: 'Take Your Medicine',
+  check_phone: 'Please Check Your Phone',
+  health_checkin: 'Health Check-In',
+  emergency_call: 'Contact Me Immediately',
+  custom: 'Custom Alert'
 };
 
 let state = {
@@ -596,11 +790,12 @@ const locationHtml = s => {
     return `<span class="text-slate-500">Location not shared (${esc(s.location_source)})</span>`;
   }
   const lat = Number(s.lat).toFixed(5), lng = Number(s.lng).toFixed(5);
-  return `${lat}, ${lng} (${esc(s.location_source)}) · <a class="text-emerald-600 underline" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lng}#map=17/${s.lat}/${s.lng}">Open map</a>`;
+  return `${lat}, ${lng} (${esc(s.location_source)}) · <a class="text-blue-600 underline" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lng}#map=17/${s.lat}/${s.lng}">Open map</a>`;
 };
 
 const patientIdentityHtml = s => `
   <p><span class="text-slate-600">Patient:</span> <strong>${esc(s.patient_name || 'Unknown')}</strong></p>
+  <p><span class="text-slate-600">${esc(window.ElderGuardI18n ? ElderGuardI18n.t('medical_id') : 'Medical ID')}:</span> <strong class="font-mono">${esc(s.patient_id || 'Not shared')}</strong></p>
   <p><span class="text-slate-600">Phone:</span> <strong>${esc(s.patient_phone || 'Not shared')}</strong> · <span class="text-slate-600">City:</span> <strong>${esc(s.patient_city || 'Not shared')}</strong></p>`;
 
 const medicalHtml = s => {
@@ -638,8 +833,8 @@ async function apiOptional(path) {
 
 function setAuthTab(tab) {
   const registering = tab === 'register';
-  $('tab-login').className = 'flex-1 py-2 rounded-lg text-sm font-semibold ' + (registering ? 'text-slate-600' : 'bg-emerald-600 text-white');
-  $('tab-register').className = 'flex-1 py-2 rounded-lg text-sm font-semibold ' + (registering ? 'bg-emerald-600 text-white' : 'text-slate-600');
+  $('tab-login').className = 'flex-1 py-2 rounded-lg text-sm font-semibold ' + (registering ? 'text-slate-600' : 'bg-blue-600 text-white');
+  $('tab-register').className = 'flex-1 py-2 rounded-lg text-sm font-semibold ' + (registering ? 'bg-blue-600 text-white' : 'text-slate-600');
   $('register-only').classList.toggle('hidden', !registering);
   $('register-phone').classList.toggle('hidden', !registering);
   $('auth-submit').textContent = registering ? 'Create account' : 'Sign in';
@@ -799,7 +994,7 @@ function profileSummaryHtml() {
 
 function statusPill(status) {
   const map = {
-    taken: ['bg-emerald-50 text-emerald-700 border-emerald-200','Taken'],
+    taken: ['bg-blue-50 text-blue-700 border-blue-200','Taken'],
     pending: ['bg-amber-50 text-amber-700 border-amber-200','Due'],
     missed: ['bg-rose-50 text-rose-600 border-rose-500/30','Missed'],
     snoozed: ['bg-violet-50 text-violet-300 border-violet-500/30','Snoozed'],
@@ -818,10 +1013,10 @@ function renderCaregiver() {
   $('caregiver-meds').innerHTML = state.meds.length ? state.meds.map(m => `
     <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl p-3">
       <div class="min-w-0">
-        <p class="font-bold truncate">${esc(m.name)} <span class="text-emerald-600 font-mono text-sm">${esc(m.schedule_time)}</span></p>
+        <p class="font-bold truncate">${esc(m.name)} <span class="text-blue-600 font-mono text-sm">${esc(m.schedule_time)}</span></p>
         <p class="text-xs text-slate-600 truncate">${esc(m.dose)} ${esc(m.instructions)}</p>
       </div>
-      <div class="flex items-center gap-2">${statusPill(m.today_status)}<button onclick="deleteMed('${m.id}')" class="text-slate-500 hover:text-rose-600" title="Remove">✕</button></div>
+      <div class="flex items-center gap-2">${statusPill(m.today_status)}<button onclick="deleteMed('${m.id}')" class="text-slate-500 hover:text-rose-600" title="Remove">Remove</button></div>
     </div>`).join('') : '<p class="text-sm text-slate-500">No medicines scheduled yet.</p>';
 
   $('alert-types').innerHTML = Object.entries(ALERT_TYPES).map(([key,label]) => `
@@ -836,8 +1031,12 @@ function renderCaregiver() {
 
   $('caregiver-family').innerHTML = state.patients.length ? state.patients.map(p => `
     <div class="bg-white border border-slate-200 rounded-xl p-3 flex justify-between items-center">
-      <div><p class="font-bold">${esc(p.name)}</p><p class="text-xs text-slate-600">${esc(p.city)} · Manage meds: ${p.can_manage_meds?'yes':'no'}</p></div>
-      <span class="pill bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
+      <div>
+        <p class="font-bold">${esc(p.name)}</p>
+        <p class="text-xs text-slate-600">${esc(p.city)} · Manage meds: ${p.can_manage_meds?'yes':'no'}</p>
+        <p class="text-[11px] text-slate-500">${esc(window.ElderGuardI18n ? ElderGuardI18n.t('medical_id') : 'Medical ID')}: <span class="font-mono">${esc(p.id)}</span></p>
+      </div>
+      <span class="pill bg-blue-50 text-blue-700 border border-blue-200">Active</span>
     </div>`).join('') : '<p class="text-sm text-slate-500">No approved patients yet. Ask the patient to generate an invite code, then enter it on your account?</p>';
 
   $('caregiver-activity').innerHTML = activityHtml();
@@ -846,12 +1045,16 @@ function renderCaregiver() {
 function renderPatient() {
   const taken = state.meds.filter(m => m.today_status === 'taken').length;
   const percent = state.meds.length ? Math.round((taken / state.meds.length) * 100) : 0;
+  const unread = state.alerts.filter(a => a.status !== 'acknowledged').length;
+  $('patient-stat-medicines').textContent = state.meds.length;
+  $('patient-stat-taken').textContent = taken;
+  $('patient-stat-messages').textContent = unread;
   $('patient-greeting').textContent = `${greeting()}, ${state.user.name.split(' ')[0]}`;
   $('patient-progress').style.width = `${percent}%`;
   $('patient-adherence-text').textContent = `${taken} / ${state.meds.length}`;
   $('patient-profile-summary').innerHTML = profileSummaryHtml();
   $('patient-meds').innerHTML = state.meds.length ? state.meds.map(m => `
-    <div class="rounded-2xl border ${m.today_status==='taken'?'border-emerald-200 bg-emerald-50':'border-slate-300 bg-white'} p-4 flex items-center justify-between gap-3">
+    <div class="rounded-2xl border ${m.today_status==='taken'?'border-blue-200 bg-blue-50':'border-slate-300 bg-white'} p-4 flex items-center justify-between gap-3">
       <div class="min-w-0">
         <p class="text-lg font-extrabold">${esc(m.name)}</p>
         <p class="text-sm text-slate-600">${esc(m.dose)} · ${esc(m.schedule_time)} · ${esc(m.instructions)}</p>
@@ -859,17 +1062,17 @@ function renderPatient() {
       <div class="flex gap-2 shrink-0">
         ${m.today_status==='taken'
           ? statusPill('taken')
-          : `<button onclick="ackMed('${m.id}','taken')" class="btn bg-emerald-600 hover:bg-emerald-500">✓ Taken</button>
+          : `<button onclick="ackMed('${m.id}','taken')" class="btn bg-blue-600 hover:bg-blue-500">Taken</button>
              <button onclick="ackMed('${m.id}','snooze')" class="btn bg-slate-200 hover:bg-slate-300">Snooze</button>`}
       </div>
-    </div>`).join('') : '<p class="text-slate-500">No medicines scheduled.</p>';
+    </div>`).join('') : '<div class="empty-state">No medicines scheduled.</div>';
   $('adherence').textContent = `${taken} / ${state.meds.length} taken`;
 
   $('patient-alerts').innerHTML = state.alerts.length ? state.alerts.slice(0,6).map(a => `
     <div class="rounded-xl border ${a.status==='acknowledged'?'border-slate-200 bg-slate-50':'border-amber-300 bg-amber-50'} p-3 flex justify-between gap-3">
       <div><p class="font-bold">${esc(ALERT_TYPES[a.alert_type] || 'Alert')}</p><p class="text-sm text-slate-700">${esc(a.message)}</p><p class="text-xs text-slate-500">${fmt(a.created_at)}</p></div>
-      ${a.status==='acknowledged' ? '<span class="pill bg-emerald-50 text-emerald-700 border border-emerald-200">Seen</span>' : `<button onclick="ackAlert('${a.id}')" class="btn bg-emerald-600">Got it</button>`}
-    </div>`).join('') : '<p class="text-sm text-slate-500">No alerts yet.</p>';
+      ${a.status==='acknowledged' ? '<span class="pill bg-blue-50 text-blue-700 border border-blue-200">Seen</span>' : `<button onclick="ackAlert('${a.id}')" class="btn bg-blue-600">Got it</button>`}
+    </div>`).join('') : '<div class="empty-state">No alerts yet.</div>';
 
   const p = state.profile || {};
   $('profile-view').innerHTML = `
@@ -887,16 +1090,19 @@ function renderPatient() {
   form.share_medical.checked = !!p.share_medical;
 
   $('contacts-list').innerHTML = state.contacts.length ? state.contacts.map(c => `
-    <div class="flex justify-between items-center bg-white border border-slate-200 rounded-lg p-2">
-      <span>${esc(c.name)} · ${esc(c.phone)} <span class="text-xs text-slate-500">${esc(c.relation)}</span></span>
-      <span class="pill ${c.verified?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'} border ${c.verified?'border-emerald-200':'border-amber-200'}">${c.verified?'Verified':'Unverified'}</span>
+    <div class="flex justify-between items-center gap-2 bg-white border border-slate-200 rounded-lg p-2">
+      <span class="min-w-0">${esc(c.name)} · ${esc(c.phone)} <span class="text-xs text-slate-500">${esc(c.relation)}</span></span>
+      <span class="flex items-center gap-2 shrink-0">
+        <span class="pill ${c.verified?'bg-blue-50 text-blue-700':'bg-amber-50 text-amber-700'} border ${c.verified?'border-blue-200':'border-amber-200'}">${c.verified ? esc(window.ElderGuardI18n ? ElderGuardI18n.t('verified') : 'Verified') : esc(window.ElderGuardI18n ? ElderGuardI18n.t('unverified') : 'Unverified')}</span>
+        ${c.verified ? '' : `<button onclick="verifyContact('${c.id}')" class="btn btn-secondary text-[10px] px-2 py-1">${esc(window.ElderGuardI18n ? ElderGuardI18n.t('verify') : 'Verify')}</button>`}
+      </span>
     </div>`).join('') : '<p class="text-slate-500">No contacts added.</p>';
 
   $('family-requests').innerHTML = state.requests.length ? state.requests.map(r => `
     <div class="bg-white border border-slate-200 rounded-lg p-3">
       <p class="text-sm font-semibold">${esc(r.caregiver_name)} wants access</p>
       ${r.status==='pending'
-        ? `<div class="flex gap-2 mt-2"><button onclick="approveReq('${r.id}',true)" class="btn bg-emerald-600">Allow medicines</button><button onclick="approveReq('${r.id}',false)" class="btn bg-slate-200">Decline</button></div>`
+        ? `<div class="flex gap-2 mt-2"><button onclick="approveReq('${r.id}',true)" class="btn bg-blue-600">Allow medicines</button><button onclick="approveReq('${r.id}',false)" class="btn bg-slate-200">Decline</button></div>`
         : `<p class="text-xs text-slate-500">${esc(r.status)}</p>`}
     </div>`).join('') : '<p class="text-xs text-slate-500">No family requests.</p>';
 }
@@ -919,7 +1125,7 @@ function renderProvider() {
     <p>${esc(f.address || 'Address not provided')}${f.city ? ' · ' + esc(f.city) : ''}</p>
     <p>${f.phone ? 'Phone: ' + esc(f.phone) : 'Phone not provided'}</p>
     <p class="mt-2">
-      <span class="pill bg-emerald-50 border border-emerald-200 text-emerald-700">Request desk active</span>
+      <span class="pill bg-blue-50 border border-blue-200 text-blue-700">Request desk active</span>
       <span class="pill bg-slate-100 border border-slate-300 text-slate-700">No external dispatch connected</span>
     </p>
   ` : '<p class="text-amber-700">No facility is linked to this account. Ask your administrator to attach a registered facility.</p>';
@@ -939,7 +1145,7 @@ function renderProvider() {
         <div class="flex flex-wrap gap-2">
           <button onclick="openSos('${s.id}')" class="btn btn-ghost">View SOS details</button>
           ${s.status==='open'
-            ? `<button onclick="respondSos('${s.id}','acknowledged')" class="btn bg-emerald-600">Acknowledge request</button><button onclick="respondSos('${s.id}','unable')" class="btn bg-slate-200">Unable to respond</button>`
+            ? `<button onclick="respondSos('${s.id}','acknowledged')" class="btn bg-blue-600">Acknowledge request</button><button onclick="respondSos('${s.id}','unable')" class="btn bg-slate-200">Unable to respond</button>`
             : `<span class="pill bg-slate-100 border border-slate-300">${esc(s.status)}</span>`}
         </div>
       </div>`;
@@ -953,9 +1159,55 @@ function renderProvider() {
 function toggleAddMed() { $('add-med-form').classList.toggle('hidden'); }
 function toggleProfile() { $('profile-form').classList.toggle('hidden'); }
 
-const NOTIF_ICONS = {
-  medication_added: '💊', medication_due: '⏰', alert: '🔔', sos: '🚨', medicine: '💊'
-};
+async function verifyContact(cid) {
+  const i18n = window.ElderGuardI18n;
+  try {
+    const res = await api(`/api/emergency-contacts/${cid}/verify`, { method: 'POST' });
+    const key = res.message_key || 'success_contact_verified';
+    showToast(i18n ? i18n.t(key) : (res.message || 'Contact verified.'), '', 'success');
+    await refresh();
+  } catch (err) {
+    showToast(i18n ? i18n.t('error') : 'Could not verify contact', err.message, 'warning');
+  }
+}
+
+async function clearCaregiverSos() {
+  const i18n = window.ElderGuardI18n;
+  const confirmText = i18n ? i18n.t('clear_requests_confirm') : 'Clear all emergency requests?';
+  if (!window.confirm(confirmText)) return;
+  try {
+    const pid = state.selectedPatientId || (state.user.role === 'patient' ? state.user.id : null);
+    if (!pid) {
+      showToast(i18n ? i18n.t('error') : 'Select a patient first', '', 'warning');
+      return;
+    }
+    const res = await api(`/api/patients/${pid}/sos`, { method: 'DELETE' });
+    const key = res.message_key || 'success_requests_cleared';
+    showToast(i18n ? i18n.t(key) : (res.message || 'Emergency requests cleared.'), '', 'success');
+    await refresh();
+  } catch (err) {
+    showToast(i18n ? i18n.t('error') : 'Could not clear requests', err.message, 'warning');
+  }
+}
+
+async function clearCaregiverActivity() {
+  const i18n = window.ElderGuardI18n;
+  const confirmText = i18n ? i18n.t('clear_activity_confirm') : 'Clear all recent activity?';
+  if (!window.confirm(confirmText)) return;
+  try {
+    const pid = state.selectedPatientId || (state.user.role === 'patient' ? state.user.id : null);
+    if (!pid) {
+      showToast(i18n ? i18n.t('error') : 'Select a patient first', '', 'warning');
+      return;
+    }
+    const res = await api(`/api/patients/${pid}/activity`, { method: 'DELETE' });
+    const key = res.message_key || 'success_activity_cleared';
+    showToast(i18n ? i18n.t(key) : (res.message || 'Recent activity cleared.'), '', 'success');
+    await refresh();
+  } catch (err) {
+    showToast(i18n ? i18n.t('error') : 'Could not clear activity', err.message, 'warning');
+  }
+}
 
 function renderNotifications() {
   const badge = $('notif-badge');
@@ -965,7 +1217,7 @@ function renderNotifications() {
   $('notification-list').innerHTML = state.notifications.length ? state.notifications.map(n => `
     <button onclick="markNotificationRead('${n.id}')" class="notif-item w-full text-left rounded-lg p-2.5 border border-slate-200 ${n.read ? '' : 'unread'}">
       <div class="flex items-start gap-2">
-        <span class="text-lg leading-none">${NOTIF_ICONS[n.type] || '✨'}</span>
+        <span class="notif-dot" aria-hidden="true"></span>
         <div class="min-w-0 flex-1">
           <div class="flex justify-between gap-2">
             <p class="text-sm font-bold truncate">${esc(n.title)}</p>
@@ -979,6 +1231,9 @@ function renderNotifications() {
 
 function toggleNotifications() {
   $('notification-panel').classList.toggle('hidden');
+  $('calendar-dropdown').classList.add('hidden');
+  const toggle = $('calendar-toggle');
+  if (toggle) toggle.setAttribute('aria-expanded', 'false');
   $('profile-modal').classList.add('hidden');
   if (!$('notification-panel').classList.contains('hidden')) refresh();
 }
@@ -1066,15 +1321,13 @@ function showToast(title, body, tone = 'info') {
   const stack = $('toast-stack');
   const palette = tone === 'danger'
     ? 'border-rose-200 bg-white text-rose-700'
-    : tone === 'warning'
-      ? 'border-amber-200 bg-white text-amber-800'
-      : 'border-emerald-200 bg-white text-emerald-800';
+    : 'border-slate-200 bg-white text-slate-800';
   const el = document.createElement('div');
-  el.className = `toast panel p-3 border-l-4 ${palette}`;
+  el.className = `toast panel p-3 border ${palette}`;
   el.innerHTML = `
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0"><p class="text-sm font-extrabold">${esc(title)}</p><p class="text-xs text-slate-600 mt-0.5">${esc(body)}</p></div>
-      <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-slate-700 leading-none">&times;</button>
+      <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-slate-700 leading-none text-lg" aria-label="Close" data-i18n-aria-label="close">&times;</button>
     </div>`;
   stack.prepend(el);
   while (stack.children.length > 4) stack.lastElementChild.remove();
@@ -1171,8 +1424,8 @@ async function openSos(id) {
       <p><span class="text-slate-600">Note:</span> ${esc(s.notes)}</p>
       <p><span class="text-slate-600">Location:</span> ${locationHtml(s)}</p>
       <p><span class="text-slate-600">Status:</span> <strong>${esc(s.status)}</strong></p>
-      <div class="pt-2">${s.deliveries.map(d => `<div class="flex justify-between text-xs border-b border-slate-200 py-1"><span>${esc(d.recipient_label)} <span class="text-slate-500">(${esc(d.channel)})</span></span><span class="text-${d.status==='acknowledged'?'emerald':'slate'}-400">${esc(d.status)}${d.last_error?' · '+esc(d.last_error):''}</span></div>`).join('')}</div>
-      ${s.status==='open' ? `<button onclick="resolveSos('${s.id}')" class="btn bg-emerald-600 mt-2">Mark resolved</button>` : ''}`;
+      <div class="pt-2">${s.deliveries.map(d => `<div class="flex justify-between text-xs border-b border-slate-200 py-1"><span>${esc(d.recipient_label)} <span class="text-slate-500">(${esc(d.channel)})</span></span><span class="text-${d.status==='acknowledged'?'blue':'slate'}-400">${esc(d.status)}${d.last_error?' · '+esc(d.last_error):''}</span></div>`).join('')}</div>
+      ${s.status==='open' ? `<button onclick="resolveSos('${s.id}')" class="btn bg-blue-600 mt-2">Mark resolved</button>` : ''}`;
     $('sos-modal').classList.remove('hidden');
   } catch (err) { alert(err.message); }
 }
@@ -1195,6 +1448,9 @@ function currentPosition() {
 }
 
 async function fireSos() {
+  // Speak immediately: geolocation/network awaits can consume the browser's
+  // user-activation window and block speech synthesis on some browsers.
+  speak(window.ElderGuardI18n ? ElderGuardI18n.t('sos_sending') : 'Sending emergency request...');
   const location = await currentPosition();
   const pid = state.selectedPatientId || state.user.id;
   try {
@@ -1203,7 +1459,7 @@ async function fireSos() {
       body:{ ...(location || {}), notes:'Emergency help requested via ElderGuard SOS.' }
     });
     startSiren(true);
-    speak('Emergency request sent to your contacts and participating facilities.');
+    speak(window.ElderGuardI18n ? ElderGuardI18n.t('sos_voice') : 'Emergency request sent to your contacts and participating facilities.');
     if (Notification.permission === 'granted') new Notification('ElderGuard SOS sent', { body: res.warning });
     await refresh();
     await openSos(res.sos.id);
@@ -1216,11 +1472,11 @@ function setupSosHold() {
   const start = () => {
     if (state.sosHoldTimer) return;
     ring.classList.add('active');
-    $('sos-hint').textContent = 'Keep holding...';
+    $('sos-hint').textContent = window.ElderGuardI18n ? ElderGuardI18n.t('sos_holding') : 'Keep holding...';
     state.sosHoldTimer = setTimeout(() => {
       ring.classList.remove('active');
       state.sosHoldTimer = null;
-      $('sos-hint').textContent = 'Sending emergency request...';
+      $('sos-hint').textContent = window.ElderGuardI18n ? ElderGuardI18n.t('sos_sending') : 'Sending emergency request...';
       fireSos();
     }, 2000);
   };
@@ -1228,7 +1484,7 @@ function setupSosHold() {
     if (state.sosHoldTimer) clearTimeout(state.sosHoldTimer);
     state.sosHoldTimer = null;
     ring.classList.remove('active');
-    $('sos-hint').textContent = 'Press and hold for 2 seconds';
+    $('sos-hint').textContent = window.ElderGuardI18n ? ElderGuardI18n.t('press_hold') : 'Press and hold for 2 seconds';
   };
   btn.addEventListener('pointerdown', start);
   ['pointerup','pointerleave','pointercancel'].forEach(evt => btn.addEventListener(evt, cancel));
@@ -1275,8 +1531,21 @@ function stopSiren() {
 function speak(message) {
   try {
     if (!('speechSynthesis' in window)) return;
+    const selected = window.ElderGuardI18n ? ElderGuardI18n.current : 'en';
+    const locale = selected === 'bn' ? 'bn-BD' : selected === 'hi' ? 'hi-IN' : 'en-US';
+    const base = locale.split('-')[0].toLowerCase();
+    const utterance = new SpeechSynthesisUtterance(message);
+    utterance.lang = locale;
+    utterance.rate = 0.9;
+    const voices = speechSynthesis.getVoices() || [];
+    const normalized = voice => String(voice.lang || '').toLowerCase().replace('_', '-');
+    const match = voices.find(v => normalized(v) === locale.toLowerCase()) ||
+      voices.find(v => normalized(v).startsWith(base + '-')) ||
+      voices.find(v => normalized(v).startsWith(base));
+    if (match) utterance.voice = match;
     speechSynthesis.cancel();
-    speechSynthesis.speak(new SpeechSynthesisUtterance(message));
+    speechSynthesis.resume();
+    speechSynthesis.speak(utterance);
   } catch {}
 }
 
@@ -1288,7 +1557,7 @@ function desktopNotify(title, body) {
 
 function setupSSE() {
   const source = new EventSource('/api/events');
-  source.onopen = () => { $('conn-dot').className = 'w-2 h-2 rounded-full bg-emerald-500'; $('conn-text').textContent = 'Live'; };
+  source.onopen = () => { $('conn-dot').className = 'w-2 h-2 rounded-full bg-blue-500'; $('conn-text').textContent = 'Live'; };
   source.onerror = () => { $('conn-dot').className = 'w-2 h-2 rounded-full bg-amber-400'; $('conn-text').textContent = 'Reconnecting'; };
   source.onmessage = event => {
     let payload; try { payload = JSON.parse(event.data); } catch { return; }
@@ -1299,7 +1568,6 @@ function setupSSE() {
     if (payload.type === 'MEDICATIONS_UPDATED' && isPatient && data.added_by !== state.user.name) {
       const detail = `${data.name || 'Medicine'}${data.dose ? ' ' + data.dose : ''} at ${data.schedule_time || 'its scheduled time'}`;
       playChime();
-      speak(`New medicine added: ${detail}`);
       showToast('New medicine scheduled', `${data.added_by || 'Your caregiver'} added ${detail}.`, 'success');
       desktopNotify('New medicine scheduled', detail);
     }
@@ -1351,5 +1619,7 @@ window.onload = async () => {
   }
 };
 </script>
+<script src="/i18n.js"></script>
+<script src="/features.js"></script>
 </body>
 </html>
