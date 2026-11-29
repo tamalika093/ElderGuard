@@ -396,7 +396,7 @@
     <div id="notification-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
   </div>
 
-  <div id="calendar-dropdown" class="hidden fixed right-3 top-20 z-50 w-[min(28rem,calc(100vw-1.5rem))] panel p-3">
+  <div id="calendar-dropdown" class="calendar-dropdown hidden fixed right-3 top-20 z-50 w-[min(36rem,calc(100vw-1.5rem))] max-h-[calc(100vh-6rem)] overflow-y-auto panel p-3">
     <div class="flex items-center justify-between gap-2 mb-2">
       <div>
         <p class="font-bold" data-i18n="calendar">Calendar</p>
@@ -414,7 +414,7 @@
       <span data-i18n="sun">Sun</span><span data-i18n="mon">Mon</span><span data-i18n="tue">Tue</span>
       <span data-i18n="wed">Wed</span><span data-i18n="thu">Thu</span><span data-i18n="fri">Fri</span><span data-i18n="sat">Sat</span>
     </div>
-    <div id="eg-calendar-grid" class="grid grid-cols-7 gap-1 max-h-[42vh] overflow-y-auto"></div>
+    <div id="eg-calendar-grid" class="grid grid-cols-7 gap-1"></div>
     <div class="mt-3">
       <p class="text-xs font-extrabold text-slate-500 mb-2" data-i18n="selected_date">Selected date</p>
       <div id="eg-calendar-details" class="space-y-2 max-h-[24vh] overflow-y-auto"></div>
@@ -425,6 +425,8 @@
     Alerts sound <strong>only while this page is open</strong>. Browsers cannot guarantee audio when closed or locked; reliable background alarms need a native app with FCM. SOS sends a <strong>request</strong> to contacts and participating facilities — this app does not dispatch ambulances.
     <button onclick="document.getElementById('honesty-banner').classList.add('hidden')" class="ml-2 underline" data-i18n="got_it">Got it</button>
   </div>
+
+  <div id="eg-refill-banner" role="alert" aria-live="polite" class="hidden mx-4 mt-3 rounded-2xl border-2 border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900"></div>
 
   <div class="app-layout">
     <aside class="app-sidebar" id="app-sidebar">
@@ -1388,6 +1390,9 @@ function currentPosition() {
 }
 
 async function fireSos() {
+  // Speak immediately: geolocation/network awaits can consume the browser's
+  // user-activation window and block speech synthesis on some browsers.
+  speak(window.ElderGuardI18n ? ElderGuardI18n.t('sos_sending') : 'Sending emergency request...');
   const location = await currentPosition();
   const pid = state.selectedPatientId || state.user.id;
   try {
@@ -1468,13 +1473,20 @@ function stopSiren() {
 function speak(message) {
   try {
     if (!('speechSynthesis' in window)) return;
+    const selected = window.ElderGuardI18n ? ElderGuardI18n.current : 'en';
+    const locale = selected === 'bn' ? 'bn-BD' : selected === 'hi' ? 'hi-IN' : 'en-US';
+    const base = locale.split('-')[0].toLowerCase();
     const utterance = new SpeechSynthesisUtterance(message);
-    const lang = window.ElderGuardI18n ? ElderGuardI18n.current : 'en';
-    utterance.lang = lang === 'bn' ? 'bn-BD' : lang === 'hi' ? 'hi-IN' : 'en-US';
-    const voices = speechSynthesis.getVoices();
-    const match = voices.find(v => v.lang.toLowerCase().startsWith(utterance.lang.toLowerCase().slice(0, 5)));
+    utterance.lang = locale;
+    utterance.rate = 0.9;
+    const voices = speechSynthesis.getVoices() || [];
+    const normalized = voice => String(voice.lang || '').toLowerCase().replace('_', '-');
+    const match = voices.find(v => normalized(v) === locale.toLowerCase()) ||
+      voices.find(v => normalized(v).startsWith(base + '-')) ||
+      voices.find(v => normalized(v).startsWith(base));
     if (match) utterance.voice = match;
     speechSynthesis.cancel();
+    speechSynthesis.resume();
     speechSynthesis.speak(utterance);
   } catch {}
 }

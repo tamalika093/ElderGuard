@@ -124,8 +124,9 @@ original 10-minute behaviour.
 - Add, edit, cancel and delete doctor appointments with hospital/clinic, date,
   time, reason and notes.
 - Times are stored in UTC and displayed in the user's saved IANA time zone.
-- A month grid in the top-bar Calendar dropdown combines appointments with due
-  medication history. Select a day to see its items; no separate calendar page.
+- A complete month grid in the top-bar Calendar dropdown combines appointments
+  with due medication history, including adjacent-month dates and a localized
+  full month/date label. Select a day to see its items; no separate calendar page.
 - Background jobs create one 24-hour reminder and one 1-hour reminder per
   appointment; completed/cancelled appointments stop future reminders.
 
@@ -136,7 +137,9 @@ original 10-minute behaviour.
 - **Record refill** adds stock; edit can set an exact quantity. Taking a linked
   dose decrements the quantity automatically.
 - Low stock raises one persistent refill alert for the patient and stakeholders.
-  Restocking above the threshold clears the episode so a later drop alerts again.
+  It appears as a page-level banner, an in-app toast, a chime and a desktop
+  notification when the page is open. Restocking above the threshold clears the
+  episode so a later drop alerts again.
 
 ### Languages and time zone
 
@@ -145,9 +148,11 @@ translated; medicine names, appointment notes and other user-entered content are
 never rewritten. The selected language is stored on the user record via
 `PUT /api/me/preferences`, so it survives logout/login in addition to the local
 browser value. The browser's IANA time zone is saved with it and controls how
-appointment and medication times are displayed. SOS spoken prompts use a
-Bengali (`bn-BD`) or Hindi (`hi-IN`) browser voice when the selected language is
-Bengali or Hindi; availability depends on voices installed in the browser/device.
+appointment and medication times are displayed, and Calendar month/date labels
+follow the selected language. SOS speaks the localized sending prompt immediately
+when the hold completes, then the localized sent confirmation. Speech uses a
+Bengali (`bn-BD`) or Hindi (`hi-IN`) browser voice when available; devices without
+an installed voice for that language fall back to the browser's default voice.
 
 ### Instant alerts
 

@@ -52,6 +52,15 @@
     const last = new Date(d.getFullYear(), d.getMonth() + 1, 0);
     return [dateKey(first), dateKey(last)];
   }
+  function displayLocale() {
+    const lang = window.ElderGuardI18n ? ElderGuardI18n.current : 'en';
+    return lang === 'bn' ? 'bn-BD' : lang === 'hi' ? 'hi-IN' : 'en-US';
+  }
+  function dateFromKey(key) {
+    const [year, month, day] = String(key || '').split('-').map(Number);
+    if (!year || !month || !day) return null;
+    return new Date(year, month - 1, day);
+  }
   function formatDate(value) {
     if (!value) return '';
     try { return new Date(value).toLocaleDateString(); } catch (_) { return value; }
@@ -84,6 +93,8 @@
         background:#fff; text-align:left; font-size:.8rem; transition:transform .15s, border-color .15s, box-shadow .15s; }
       .eg-day:hover { border-color:#93c5fd; transform:translateY(-1px); box-shadow:0 8px 18px rgba(23,36,59,.06); }
       .eg-day.selected { border-color:var(--brand-bright); box-shadow:inset 0 0 0 2px rgba(59,130,246,.18); }
+      .eg-day.outside { opacity:.55; background:#f8fafc; }
+      .calendar-dropdown .eg-day { min-height:3.4rem; padding:.38rem; }
       .eg-dot { display:inline-block; width:.5rem; height:.5rem; border-radius:9999px; margin-right:.22rem; }
       .eg-empty { padding:1rem; border:1px dashed #cbd5e1; border-radius:14px;
         background:linear-gradient(180deg,#f8fafc,#fff); color:var(--muted); font-size:.88rem; }
@@ -787,7 +798,13 @@
     await fetchCalendar();
     renderCalendarPanel();
   };
-  window.egSelectDate = function (key) {
+  window.egSelectDate = async function (key) {
+    const date = dateFromKey(key);
+    if (date && (date.getMonth() !== F.calendarMonth.getMonth() ||
+                 date.getFullYear() !== F.calendarMonth.getFullYear())) {
+      F.calendarMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+      await fetchCalendar();
+    }
     F.selectedDate = key;
     renderCalendarPanel();
   };
@@ -935,30 +952,44 @@
   function renderCalendarPanel() {
     const grid = $('eg-calendar-grid');
     if (!grid) return;
-    const first = new Date(F.calendarMonth.getFullYear(), F.calendarMonth.getMonth(), 1);
-    const daysInMonth = new Date(F.calendarMonth.getFullYear(), F.calendarMonth.getMonth() + 1, 0).getDate();
-    $('eg-calendar-month').textContent = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    const locale = displayLocale();
+    const year = F.calendarMonth.getFullYear();
+    const month = F.calendarMonth.getMonth();
+    const first = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    $('eg-calendar-month').textContent = first.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
     const byDate = {};
     F.calendar.forEach(item => {
       byDate[item.date] = byDate[item.date] || [];
       byDate[item.date].push(item);
     });
+    const start = new Date(year, month, 1 - first.getDay());
+    const totalCells = Math.ceil((first.getDay() + daysInMonth) / 7) * 7;
     const cells = [];
-    for (let i = 0; i < first.getDay(); i++) cells.push('<div></div>');
-    for (let day = 1; day <= daysInMonth; day++) {
-      const key = dateKey(new Date(F.calendarMonth.getFullYear(), F.calendarMonth.getMonth(), day));
+    for (let i = 0; i < totalCells; i++) {
+      const date = new Date(start);
+      date.setDate(start.getDate() + i);
+      const key = dateKey(date);
+      const outside = date.getMonth() !== month;
       const items = byDate[key] || [];
+      const fullDate = date.toLocaleDateString(locale, {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
       const dots = (items.some(x => x.type === 'appointment') ? '<span class="eg-dot bg-blue-500"></span>' : '') +
         (items.some(x => x.type === 'medication') ? '<span class="eg-dot bg-amber-500"></span>' : '');
       cells.push(`<button type="button" onclick="egSelectDate('${key}')"
-        class="eg-day ${F.selectedDate === key ? 'selected' : ''}" data-no-i18n>
-        <span class="font-bold text-base">${day}</span><br />${dots}
+        class="eg-day ${outside ? 'outside' : ''} ${F.selectedDate === key ? 'selected' : ''}"
+        aria-label="${esc(fullDate)}" title="${esc(fullDate)}" data-no-i18n>
+        <span class="font-bold text-base">${date.getDate()}</span><br />${dots}
         <span class="text-[11px] text-slate-500">${items.length ? items.length + ' ' + esc(t(items.length === 1 ? 'item' : 'items')) : ''}</span>
       </button>`);
     }
     grid.innerHTML = cells.join('');
     const selected = F.selectedDate ? (byDate[F.selectedDate] || []) : [];
-    $('eg-selected-date').textContent = F.selectedDate || '';
+    const selectedDate = dateFromKey(F.selectedDate);
+    $('eg-selected-date').textContent = selectedDate
+      ? selectedDate.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      : '';
     $('eg-calendar-details').innerHTML = selected.length ? selected.map(item => `
       <div class="eg-list-item flex justify-between gap-2" data-no-i18n>
         <div><p class="font-bold">${esc(item.title)}</p>
@@ -969,6 +1000,18 @@
       </div>`).join('') : `<div class="eg-empty">${esc(t('no_events'))}</div>`;
   }
 
+  function renderGlobalRefillBanner() {
+    const banner = $('eg-refill-banner');
+    if (!banner) return;
+    const low = (F.stock || []).filter(s => s.is_low);
+    banner.classList.toggle('hidden', low.length === 0);
+    if (low.length) {
+      banner.innerHTML = `<span data-no-i18n>${esc(t('low_stock_alert'))}: ${esc(low.map(s => s.name).join(', '))}</span>
+        <button type="button" onclick="egTab('stock')" class="ml-3 underline" data-i18n="stock">${esc(t('stock'))}</button>`;
+      I.applyTranslations(banner);
+    }
+  }
+
   function renderStockPanel() {
     const list = $('eg-stock-list');
     if (!list) return;
@@ -976,6 +1019,7 @@
     const banner = $('eg-low-banner');
     banner.classList.toggle('hidden', low.length === 0);
     banner.textContent = `${t('low_stock_alert')}: ${low.map(s => s.name).join(', ')}`;
+    renderGlobalRefillBanner();
     $('eg-stock-count').textContent = F.stock.length;
     list.innerHTML = F.stock.length ? F.stock.map(s => `
       <div class="eg-list-item ${s.is_low ? 'border-amber-300 bg-amber-50' : ''}" data-no-i18n>
@@ -1041,10 +1085,12 @@
     if (role === 'provider') {
       const dropdown = $('calendar-dropdown');
       if (dropdown) dropdown.classList.add('hidden');
+      const refillBanner = $('eg-refill-banner');
+      if (refillBanner) refillBanner.classList.add('hidden');
       return;
     }
     if (role === 'patient' || role === 'caregiver') {
-      const active = $(`eg-panel-${role}-${F.tab}`) || $(`eg-panel-${role}-overview`);
+      const active = $(`eg-panel-${role}-${F.tab}`) || $(`eg-overview-${role}`);
       if (!active) return;
       renderMedPanel();
       renderApptPanel();
@@ -1200,13 +1246,22 @@
         if (names[payload.type]) {
           const message = t(names[payload.type]);
           if (payload.type === 'REFILL_ALERT') {
-            showToast(message, t('notif_refill_body', {
+            const body = t('notif_refill_body', {
               name: data.name || '', quantity: data.quantity ?? ''
-            }), 'warning');
+            });
+            showToast(message, body, 'warning');
+            if (window.playChime) playChime();
+            if (window.speak) speak(`${message}. ${body}`);
+            if (window.desktopNotify) desktopNotify(message, body);
+            if (window.refresh) refresh();
           } else if (payload.type === 'APPOINTMENT_REMINDER') {
             showToast(message, t('notif_appt_body', {
               name: data.doctor_name || '', hospital: data.hospital || ''
             }), 'warning');
+            if (window.playChime) playChime();
+            if (window.desktopNotify) desktopNotify(message, t('notif_appt_body', {
+              name: data.doctor_name || '', hospital: data.hospital || ''
+            }));
           }
           clearTimeout(F.refreshTimer);
           F.refreshTimer = setTimeout(() => refreshFeatures(), 250);

@@ -274,9 +274,11 @@ class FeatureTestCase(unittest.TestCase):
             },
         )
         self.assertEqual(res.status_code, 200, res.get_data(as_text=True))
-        stock = res.get_json()["stock"]
+        body = res.get_json()
+        stock = body["stock"]
         self.assertTrue(stock["is_low"])
         self.assertEqual(stock["days_left"], 2.0)
+        self.assertTrue(any(e.get("type") == "REFILL_ALERT" for e in body.get("events", [])))
         self.assertEqual(self._count_notifications(self.caregiver, "refill_alert"), 1)
 
         with server.db() as conn:
