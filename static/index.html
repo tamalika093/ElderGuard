@@ -396,7 +396,7 @@
     <div id="notification-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
   </div>
 
-  <div id="calendar-dropdown" class="calendar-dropdown hidden fixed right-3 top-20 z-50 w-[min(36rem,calc(100vw-1.5rem))] max-h-[calc(100vh-6rem)] overflow-y-auto panel p-3">
+  <div id="calendar-dropdown" class="calendar-dropdown hidden fixed right-3 top-20 z-50 w-[min(31rem,calc(100vw-1.5rem))] max-h-[calc(100vh-6rem)] overflow-y-auto panel p-2.5">
     <div class="flex items-center justify-between gap-2 mb-2">
       <div>
         <p class="font-bold" data-i18n="calendar">Calendar</p>
@@ -426,7 +426,7 @@
     <button onclick="document.getElementById('honesty-banner').classList.add('hidden')" class="ml-2 underline" data-i18n="got_it">Got it</button>
   </div>
 
-  <div id="eg-refill-banner" role="alert" aria-live="polite" class="hidden mx-4 mt-3 rounded-2xl border-2 border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900"></div>
+  <div id="eg-refill-banner" role="alert" aria-live="polite" class="hidden mx-4 mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-800"></div>
 
   <div class="app-layout">
     <aside class="app-sidebar" id="app-sidebar">
@@ -510,7 +510,10 @@
           <div class="card">
             <div class="card-head">
               <h2><span data-i18n="emergency_status">Emergency status</span></h2>
-              <button onclick="refresh()" class="icon-button" data-i18n="refresh">Refresh</button>
+              <div class="flex gap-2">
+                <button onclick="clearCaregiverSos()" class="card-action" data-i18n="clear_requests">Clear</button>
+                <button onclick="refresh()" class="icon-button" data-i18n="refresh">Refresh</button>
+              </div>
             </div>
             <div id="caregiver-sos" class="space-y-2"></div>
           </div>
@@ -534,7 +537,10 @@
         </div>
 
         <div class="card">
-          <div class="card-head"><h2><span data-i18n="recent_activity">Recent activity</span></h2></div>
+          <div class="card-head">
+            <h2><span data-i18n="recent_activity">Recent activity</span></h2>
+            <button onclick="clearCaregiverActivity()" class="card-action" data-i18n="clear_activity">Clear</button>
+          </div>
           <div id="caregiver-activity" class="space-y-1 text-sm"></div>
         </div>
       </section>
@@ -789,6 +795,7 @@ const locationHtml = s => {
 
 const patientIdentityHtml = s => `
   <p><span class="text-slate-600">Patient:</span> <strong>${esc(s.patient_name || 'Unknown')}</strong></p>
+  <p><span class="text-slate-600">${esc(window.ElderGuardI18n ? ElderGuardI18n.t('medical_id') : 'Medical ID')}:</span> <strong class="font-mono">${esc(s.patient_id || 'Not shared')}</strong></p>
   <p><span class="text-slate-600">Phone:</span> <strong>${esc(s.patient_phone || 'Not shared')}</strong> · <span class="text-slate-600">City:</span> <strong>${esc(s.patient_city || 'Not shared')}</strong></p>`;
 
 const medicalHtml = s => {
@@ -1024,7 +1031,11 @@ function renderCaregiver() {
 
   $('caregiver-family').innerHTML = state.patients.length ? state.patients.map(p => `
     <div class="bg-white border border-slate-200 rounded-xl p-3 flex justify-between items-center">
-      <div><p class="font-bold">${esc(p.name)}</p><p class="text-xs text-slate-600">${esc(p.city)} · Manage meds: ${p.can_manage_meds?'yes':'no'}</p></div>
+      <div>
+        <p class="font-bold">${esc(p.name)}</p>
+        <p class="text-xs text-slate-600">${esc(p.city)} · Manage meds: ${p.can_manage_meds?'yes':'no'}</p>
+        <p class="text-[11px] text-slate-500">${esc(window.ElderGuardI18n ? ElderGuardI18n.t('medical_id') : 'Medical ID')}: <span class="font-mono">${esc(p.id)}</span></p>
+      </div>
       <span class="pill bg-blue-50 text-blue-700 border border-blue-200">Active</span>
     </div>`).join('') : '<p class="text-sm text-slate-500">No approved patients yet. Ask the patient to generate an invite code, then enter it on your account?</p>';
 
@@ -1079,9 +1090,12 @@ function renderPatient() {
   form.share_medical.checked = !!p.share_medical;
 
   $('contacts-list').innerHTML = state.contacts.length ? state.contacts.map(c => `
-    <div class="flex justify-between items-center bg-white border border-slate-200 rounded-lg p-2">
-      <span>${esc(c.name)} · ${esc(c.phone)} <span class="text-xs text-slate-500">${esc(c.relation)}</span></span>
-      <span class="pill ${c.verified?'bg-blue-50 text-blue-700':'bg-amber-50 text-amber-700'} border ${c.verified?'border-blue-200':'border-amber-200'}">${c.verified?'Verified':'Unverified'}</span>
+    <div class="flex justify-between items-center gap-2 bg-white border border-slate-200 rounded-lg p-2">
+      <span class="min-w-0">${esc(c.name)} · ${esc(c.phone)} <span class="text-xs text-slate-500">${esc(c.relation)}</span></span>
+      <span class="flex items-center gap-2 shrink-0">
+        <span class="pill ${c.verified?'bg-blue-50 text-blue-700':'bg-amber-50 text-amber-700'} border ${c.verified?'border-blue-200':'border-amber-200'}">${c.verified ? esc(window.ElderGuardI18n ? ElderGuardI18n.t('verified') : 'Verified') : esc(window.ElderGuardI18n ? ElderGuardI18n.t('unverified') : 'Unverified')}</span>
+        ${c.verified ? '' : `<button onclick="verifyContact('${c.id}')" class="btn btn-secondary text-[10px] px-2 py-1">${esc(window.ElderGuardI18n ? ElderGuardI18n.t('verify') : 'Verify')}</button>`}
+      </span>
     </div>`).join('') : '<p class="text-slate-500">No contacts added.</p>';
 
   $('family-requests').innerHTML = state.requests.length ? state.requests.map(r => `
@@ -1144,6 +1158,56 @@ function renderProvider() {
 
 function toggleAddMed() { $('add-med-form').classList.toggle('hidden'); }
 function toggleProfile() { $('profile-form').classList.toggle('hidden'); }
+
+async function verifyContact(cid) {
+  const i18n = window.ElderGuardI18n;
+  try {
+    const res = await api(`/api/emergency-contacts/${cid}/verify`, { method: 'POST' });
+    const key = res.message_key || 'success_contact_verified';
+    showToast(i18n ? i18n.t(key) : (res.message || 'Contact verified.'), '', 'success');
+    await refresh();
+  } catch (err) {
+    showToast(i18n ? i18n.t('error') : 'Could not verify contact', err.message, 'warning');
+  }
+}
+
+async function clearCaregiverSos() {
+  const i18n = window.ElderGuardI18n;
+  const confirmText = i18n ? i18n.t('clear_requests_confirm') : 'Clear all emergency requests?';
+  if (!window.confirm(confirmText)) return;
+  try {
+    const pid = state.selectedPatientId || (state.user.role === 'patient' ? state.user.id : null);
+    if (!pid) {
+      showToast(i18n ? i18n.t('error') : 'Select a patient first', '', 'warning');
+      return;
+    }
+    const res = await api(`/api/patients/${pid}/sos`, { method: 'DELETE' });
+    const key = res.message_key || 'success_requests_cleared';
+    showToast(i18n ? i18n.t(key) : (res.message || 'Emergency requests cleared.'), '', 'success');
+    await refresh();
+  } catch (err) {
+    showToast(i18n ? i18n.t('error') : 'Could not clear requests', err.message, 'warning');
+  }
+}
+
+async function clearCaregiverActivity() {
+  const i18n = window.ElderGuardI18n;
+  const confirmText = i18n ? i18n.t('clear_activity_confirm') : 'Clear all recent activity?';
+  if (!window.confirm(confirmText)) return;
+  try {
+    const pid = state.selectedPatientId || (state.user.role === 'patient' ? state.user.id : null);
+    if (!pid) {
+      showToast(i18n ? i18n.t('error') : 'Select a patient first', '', 'warning');
+      return;
+    }
+    const res = await api(`/api/patients/${pid}/activity`, { method: 'DELETE' });
+    const key = res.message_key || 'success_activity_cleared';
+    showToast(i18n ? i18n.t(key) : (res.message || 'Recent activity cleared.'), '', 'success');
+    await refresh();
+  } catch (err) {
+    showToast(i18n ? i18n.t('error') : 'Could not clear activity', err.message, 'warning');
+  }
+}
 
 function renderNotifications() {
   const badge = $('notif-badge');
@@ -1257,15 +1321,13 @@ function showToast(title, body, tone = 'info') {
   const stack = $('toast-stack');
   const palette = tone === 'danger'
     ? 'border-rose-200 bg-white text-rose-700'
-    : tone === 'warning'
-      ? 'border-amber-200 bg-white text-amber-800'
-      : 'border-blue-200 bg-white text-blue-800';
+    : 'border-slate-200 bg-white text-slate-800';
   const el = document.createElement('div');
-  el.className = `toast panel p-3 border-l-4 ${palette}`;
+  el.className = `toast panel p-3 border ${palette}`;
   el.innerHTML = `
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0"><p class="text-sm font-extrabold">${esc(title)}</p><p class="text-xs text-slate-600 mt-0.5">${esc(body)}</p></div>
-      <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-slate-700 leading-none">&times;</button>
+      <button type="button" onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-slate-700 leading-none text-lg" aria-label="Close" data-i18n-aria-label="close">&times;</button>
     </div>`;
   stack.prepend(el);
   while (stack.children.length > 4) stack.lastElementChild.remove();

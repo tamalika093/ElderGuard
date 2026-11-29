@@ -1015,7 +1015,12 @@ def verify_contact(cid):
         if denied:
             return denied
         conn.execute("UPDATE emergency_contacts SET verified=1 WHERE id=?", (cid,))
-    return ok(message="Contact marked verified.")
+        add_log(conn, row["patient_id"], g.user["id"], "contact_verified",
+                f"Emergency contact {row['name']} verified.")
+        recipients = stakeholder_ids(conn, row["patient_id"])
+    for uid in recipients:
+        emit(uid, "CONTACT_VERIFIED", {"contact_id": cid, "patient_id": row["patient_id"]})
+    return ok(message="Contact marked verified.", message_key="success_contact_verified")
 
 
 @app.route("/api/emergency-contacts/<cid>", methods=["DELETE"])
@@ -1354,6 +1359,29 @@ def list_sos(pid):
     return ok(sos_events=result)
 
 
+@app.route("/api/patients/<pid>/sos", methods=["DELETE"])
+@login_required
+def clear_sos(pid):
+    with db() as conn:
+        denied = access_or_403(conn, pid, manage=True)
+        if denied:
+            return denied
+        count = conn.execute(
+            "SELECT COUNT(*) AS n FROM sos_events WHERE patient_id=?", (pid,)
+        ).fetchone()["n"]
+        if count:
+            conn.execute(
+                "DELETE FROM deliveries WHERE event_type='sos' AND event_id IN "
+                "(SELECT id FROM sos_events WHERE patient_id=?)", (pid,)
+            )
+            conn.execute("DELETE FROM sos_events WHERE patient_id=?", (pid,))
+        recipients = stakeholder_ids(conn, pid)
+    for uid in recipients:
+        emit(uid, "SOS_CLEARED", {"patient_id": pid, "cleared": count})
+    return ok(message="Emergency requests cleared.",
+              message_key="success_requests_cleared", cleared=count)
+
+
 @app.route("/api/patients/<pid>/sos", methods=["POST"])
 @login_required
 def trigger_sos(pid):
@@ -1669,6 +1697,25 @@ def activity(pid):
             "SELECT * FROM audit_logs WHERE patient_id=? ORDER BY created_at DESC LIMIT 50", (pid,)
         ).fetchall()
     return ok(activity=[row_dict(r) for r in rows])
+
+
+@app.route("/api/patients/<pid>/activity", methods=["DELETE"])
+@login_required
+def clear_activity(pid):
+    with db() as conn:
+        denied = access_or_403(conn, pid, manage=True)
+        if denied:
+            return denied
+        count = conn.execute(
+            "SELECT COUNT(*) AS n FROM audit_logs WHERE patient_id=?", (pid,)
+        ).fetchone()["n"]
+        if count:
+            conn.execute("DELETE FROM audit_logs WHERE patient_id=?", (pid,))
+        recipients = stakeholder_ids(conn, pid)
+    for uid in recipients:
+        emit(uid, "ACTIVITY_CLEARED", {"patient_id": pid, "cleared": count})
+    return ok(message="Recent activity cleared.",
+              message_key="success_activity_cleared", cleared=count)
 
 
 # ---------------------------------------------------------------------------

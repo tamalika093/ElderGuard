@@ -22,7 +22,7 @@
     summary: {}, calendarMonth: new Date(), selectedDate: null,
     medTimes: ['09:00'], editingMedId: null, editingApptId: null,
     editingStockId: null, sse: null, refreshTimer: null, built: false,
-    languageApplied: false
+    languageApplied: false, refillBannerDismissed: false
   };
 
   const DAYS = [
@@ -94,7 +94,7 @@
       .eg-day:hover { border-color:#93c5fd; transform:translateY(-1px); box-shadow:0 8px 18px rgba(23,36,59,.06); }
       .eg-day.selected { border-color:var(--brand-bright); box-shadow:inset 0 0 0 2px rgba(59,130,246,.18); }
       .eg-day.outside { opacity:.55; background:#f8fafc; }
-      .calendar-dropdown .eg-day { min-height:3.4rem; padding:.38rem; }
+      .calendar-dropdown .eg-day { min-height:2.7rem; padding:.3rem; }
       .eg-dot { display:inline-block; width:.5rem; height:.5rem; border-radius:9999px; margin-right:.22rem; }
       .eg-empty { padding:1rem; border:1px dashed #cbd5e1; border-radius:14px;
         background:linear-gradient(180deg,#f8fafc,#fff); color:var(--muted); font-size:.88rem; }
@@ -333,7 +333,7 @@
         </div>
       </div>`;
     return `
-      <div id="eg-low-banner" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 font-bold text-amber-900"></div>
+      <div id="eg-low-banner" class="hidden rounded-2xl border border-slate-200 bg-white p-4 font-bold text-slate-800"></div>
       <div class="card">
         <div class="card-head">
           <h2><span data-i18n="stock_section">${esc(t('stock_section'))}</span></h2>
@@ -361,10 +361,75 @@
     });
   }
 
+  function formState() {
+    const kinds = ['med', 'appt', 'stock'];
+    const snapshot = {
+      open: {}, values: {},
+      editing: { med: F.editingMedId, appt: F.editingApptId, stock: F.editingStockId }
+    };
+    kinds.forEach(kind => {
+      const wrap = $(`eg-${kind}-form-wrap`);
+      const form = $(`eg-${kind}-form`);
+      if (!wrap || !form) return;
+      snapshot.open[kind] = !wrap.classList.contains('hidden');
+      const values = {};
+      Array.from(form.elements).forEach(el => {
+        if (!el.name || el.disabled || el.type === 'submit' || el.type === 'button') return;
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          if (el.checked) {
+            values[el.name] = values[el.name] === undefined
+              ? el.value
+              : [].concat(values[el.name], el.value);
+          }
+        } else {
+          values[el.name] = el.value;
+        }
+      });
+      snapshot.values[kind] = values;
+    });
+    return snapshot;
+  }
+
+  function restoreFormState(snapshot) {
+    if (!snapshot) return;
+    F.editingMedId = snapshot.editing.med;
+    F.editingApptId = snapshot.editing.appt;
+    F.editingStockId = snapshot.editing.stock;
+    ['med', 'appt', 'stock'].forEach(kind => {
+      const wrap = $(`eg-${kind}-form-wrap`);
+      const form = $(`eg-${kind}-form`);
+      if (!wrap || !form) return;
+      const values = snapshot.values[kind] || {};
+      Object.keys(values).forEach(name => {
+        const field = form.elements[name];
+        if (!field) return;
+        const fields = field.tagName ? [field] : Array.from(field);
+        fields.forEach(el => {
+          if (el.type === 'checkbox' || el.type === 'radio') {
+            const selected = [].concat(values[name]);
+            el.checked = selected.indexOf(el.value) !== -1;
+          } else {
+            el.value = values[name];
+          }
+        });
+      });
+      if (snapshot.open[kind]) wrap.classList.remove('hidden');
+    });
+    const medSubmit = $('eg-med-submit');
+    if (medSubmit && F.editingMedId) medSubmit.textContent = t('save_changes');
+    const apptSubmit = $('eg-appt-submit');
+    if (apptSubmit && F.editingApptId) apptSubmit.textContent = t('save_changes');
+    const stockSubmit = $('eg-stock-submit');
+    if (stockSubmit && F.editingStockId) stockSubmit.textContent = t('save_changes');
+  }
+
   function rebuildPanels() {
     // Internal element IDs are role-independent, so keep panels for only one
     // role in the DOM at a time. Otherwise getElementById() resolves to a
     // hidden panel and the visible role shows stale placeholder content.
+    // Preserve any form the user has open so a background refresh cannot
+    // close it before submission.
+    const snapshot = formState();
     ['patient', 'caregiver'].forEach(role => {
       ['medicines', 'appointments', 'stock'].forEach(panel => {
         const node = $(`eg-panel-${role}-${panel}`);
@@ -384,6 +449,7 @@
     }
     renderMedTimes();
     I.applyTranslations(document);
+    restoreFormState(snapshot);
   }
 
   function buildUI() {
@@ -992,8 +1058,8 @@
       cells.push(`<button type="button" onclick="egSelectDate('${key}')"
         class="eg-day ${outside ? 'outside' : ''} ${F.selectedDate === key ? 'selected' : ''}"
         aria-label="${esc(fullDate)}" title="${esc(fullDate)}" data-no-i18n>
-        <span class="font-bold text-base">${date.getDate()}</span><br />${dots}
-        <span class="text-[11px] text-slate-500">${items.length ? items.length + ' ' + esc(t(items.length === 1 ? 'item' : 'items')) : ''}</span>
+        <span class="font-bold text-sm">${date.getDate()}</span><br />${dots}
+        <span class="text-[10px] text-slate-500">${items.length ? items.length + ' ' + esc(t(items.length === 1 ? 'item' : 'items')) : ''}</span>
       </button>`);
     }
     grid.innerHTML = cells.join('');
@@ -1016,13 +1082,24 @@
     const banner = $('eg-refill-banner');
     if (!banner) return;
     const low = (F.stock || []).filter(s => s.is_low);
-    banner.classList.toggle('hidden', low.length === 0);
-    if (low.length) {
-      banner.innerHTML = `<span data-no-i18n>${esc(t('low_stock_alert'))}: ${esc(low.map(s => s.name).join(', '))}</span>
-        <button type="button" onclick="egTab('stock')" class="ml-3 underline" data-i18n="stock">${esc(t('stock'))}</button>`;
-      I.applyTranslations(banner);
+    if (!low.length) {
+      F.refillBannerDismissed = false;
+      banner.classList.add('hidden');
+      return;
     }
+    banner.classList.toggle('hidden', F.refillBannerDismissed);
+    if (F.refillBannerDismissed) return;
+    banner.innerHTML = `<span data-no-i18n>${esc(t('low_stock_alert'))}: ${esc(low.map(s => s.name).join(', '))}</span>
+      <button type="button" onclick="egTab('stock')" class="ml-3 underline" data-i18n="stock">${esc(t('stock'))}</button>
+      <button type="button" onclick="dismissRefillBanner()" class="ml-3 text-slate-500 hover:text-slate-800 font-bold" aria-label="Close" data-i18n-aria-label="close">&times;</button>`;
+    I.applyTranslations(banner);
   }
+
+  window.dismissRefillBanner = function () {
+    F.refillBannerDismissed = true;
+    const banner = $('eg-refill-banner');
+    if (banner) banner.classList.add('hidden');
+  };
 
   function renderStockPanel() {
     const list = $('eg-stock-list');
@@ -1034,7 +1111,7 @@
     renderGlobalRefillBanner();
     $('eg-stock-count').textContent = F.stock.length;
     list.innerHTML = F.stock.length ? F.stock.map(s => `
-      <div class="eg-list-item ${s.is_low ? 'border-amber-300 bg-amber-50' : ''}" data-no-i18n>
+      <div class="eg-list-item ${s.is_low ? 'border-blue-200 bg-blue-50' : ''}" data-no-i18n>
         <div class="flex items-start gap-3">
           
           <div class="min-w-0 flex-1">
@@ -1064,6 +1141,7 @@
 
   function ensureRolePanels(role) {
     if (!role || (role !== 'patient' && role !== 'caregiver')) return;
+    let changed = false;
     ['patient', 'caregiver'].forEach(candidate => {
       const section = $(`view-${candidate}`);
       if (!section) return;
@@ -1076,13 +1154,17 @@
             fresh.className = 'hidden space-y-5';
             fresh.innerHTML = panelHtml(panel);
             section.appendChild(fresh);
+            changed = true;
           }
         } else if (node) {
           node.remove();
+          changed = true;
         }
       });
     });
-    rebuildPanels();
+    // Rebuilding on every refresh would reset an open form while the user is
+    // still typing. Only rebuild when the role panels actually changed.
+    if (changed) rebuildPanels();
   }
 
   function renderFeaturePanels() {
@@ -1212,8 +1294,9 @@
   }
 
   window.egChangeLanguage = async function (event) {
+    // setLanguage() dispatches elderguard:languagechange, which already
+    // rebuilds the panels. Calling rebuildPanels() here would do it twice.
     const language = I.setLanguage(event.target.value);
-    rebuildPanels();
     renderFeaturePanels();
     await savePreferences(language);
   };
@@ -1221,10 +1304,13 @@
   async function applyUserLanguage() {
     F.languageApplied = true;
     const language = state && state.user && state.user.language;
-    const effective = language ? I.setLanguage(language) : I.current;
+    // Avoid a needless rebuild when the saved language is already active;
+    // otherwise an open form would close during login/refresh.
+    const effective = language && I.current !== language
+      ? I.setLanguage(language)
+      : I.current;
     const select = $('eg-language');
     if (select) select.value = effective;
-    rebuildPanels();
     await savePreferences(effective);
   }
 
@@ -1261,6 +1347,7 @@
             const body = t('notif_refill_body', {
               name: data.name || '', quantity: data.quantity ?? ''
             });
+            F.refillBannerDismissed = false;
             showToast(message, body, 'warning');
             if (window.playChime) playChime();
             if (window.speak) speak(`${message}. ${body}`);

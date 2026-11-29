@@ -175,7 +175,7 @@ notification is claimed when the browser is closed.
 - Unverified emergency contacts are marked failed. Contact channels are records, not sent messages.
 - A worker escalates unacknowledged SOS requests after three minutes.
 - Providers may **acknowledge** or report **unable**. The UI never says "ambulance dispatched".
-- The request detail view shares the patient's name, phone and city with authorized caregivers/providers. Medical ID details (blood group, allergies, conditions, doctor) are included only when the patient enables **Share in SOS**; otherwise the screen says they were not shared.
+- The request detail view shares the patient's name, phone and city with authorized caregivers/providers. The patient's Medical ID is shown on the caregiver family card and the provider request card. Medical details (blood group, allergies, conditions, doctor) are included only when the patient enables **Share in SOS**; otherwise the screen says they were not shared.
 
 ---
 
@@ -237,6 +237,7 @@ and columns are added. The original database is never mutated by the test suite.
 | POST | `/api/family/invite` | Patient creates invite code |
 | POST | `/api/family/request` | Caregiver requests access |
 | GET/POST | `/api/family/requests`, `/api/family/<id>/approve` | Consent workflow |
+| POST | `/api/emergency-contacts/<cid>/verify` | Verify an emergency contact |
 | GET | `/api/family/patients` | Caregiver's approved patients |
 | GET/POST/PUT | `/api/patients/<pid>/profile`, `/emergency-contacts`, `/medications`, `/alerts`, `/sos`, `/activity` | Patient-scoped data |
 | POST | `/api/medications/<id>/acknowledge` | Taken / snooze (also decrements linked stock) |
@@ -254,6 +255,8 @@ and columns are added. The original database is never mutated by the test suite.
 | POST | `/api/stock/<id>/update` | Record a refill (`amount` adds; `set_quantity` sets an exact amount) |
 | DELETE | `/api/stock/<id>` | Remove a stock entry |
 | POST | `/api/alerts/<id>/acknowledge` | Alert acknowledgement |
+| DELETE | `/api/patients/<pid>/sos` | Clear emergency requests (authorized caregiver/patient) |
+| DELETE | `/api/patients/<pid>/activity` | Clear recent activity (authorized caregiver/patient) |
 | POST | `/api/sos/<id>/acknowledge`, `/respond`, `/resolve` | Emergency status updates |
 | GET | `/api/provider/requests` | Facility inbox |
 | GET | `/api/events` | Authenticated per-user SSE |

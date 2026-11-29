@@ -178,6 +178,53 @@ class FeatureTestCase(unittest.TestCase):
             f"/api/patients/{self.pid}/medications/history")
         self.assertEqual(recleared.status_code, 200)
 
+    def test_emergency_contact_verification(self):
+        added = self.patient["client"].post(
+            f"/api/patients/{self.pid}/emergency-contacts",
+            json={"name": "Rita Sharma", "phone": "8888888888", "relation": "Sister"},
+        )
+        self.assertEqual(added.status_code, 200, added.get_data(as_text=True))
+        cid = added.get_json()["contact"]["id"]
+        contacts = self.patient["client"].get(
+            f"/api/patients/{self.pid}/emergency-contacts").get_json()["contacts"]
+        self.assertFalse(next(c for c in contacts if c["id"] == cid)["verified"])
+
+        denied = self.other["client"].post(f"/api/emergency-contacts/{cid}/verify")
+        self.assertEqual(denied.status_code, 403)
+
+        verified = self.patient["client"].post(f"/api/emergency-contacts/{cid}/verify")
+        self.assertEqual(verified.status_code, 200, verified.get_data(as_text=True))
+        self.assertEqual(verified.get_json()["message_key"], "success_contact_verified")
+        contacts = self.patient["client"].get(
+            f"/api/patients/{self.pid}/emergency-contacts").get_json()["contacts"]
+        self.assertTrue(next(c for c in contacts if c["id"] == cid)["verified"])
+
+    def test_clear_caregiver_sos_and_activity(self):
+        sos = self.patient["client"].post(
+            f"/api/patients/{self.pid}/sos", json={"notes": "Need help"})
+        self.assertEqual(sos.status_code, 200, sos.get_data(as_text=True))
+        self.assertTrue(self.patient["client"].get(
+            f"/api/patients/{self.pid}/sos").get_json()["sos_events"])
+
+        denied = self.other["client"].delete(f"/api/patients/{self.pid}/sos")
+        self.assertEqual(denied.status_code, 403)
+        cleared = self.caregiver["client"].delete(f"/api/patients/{self.pid}/sos")
+        self.assertEqual(cleared.status_code, 200, cleared.get_data(as_text=True))
+        self.assertEqual(cleared.get_json()["message_key"], "success_requests_cleared")
+        self.assertEqual(self.patient["client"].get(
+            f"/api/patients/{self.pid}/sos").get_json()["sos_events"], [])
+
+        activity = self.patient["client"].get(
+            f"/api/patients/{self.pid}/activity").get_json()["activity"]
+        self.assertTrue(activity)
+        denied = self.other["client"].delete(f"/api/patients/{self.pid}/activity")
+        self.assertEqual(denied.status_code, 403)
+        cleared = self.caregiver["client"].delete(f"/api/patients/{self.pid}/activity")
+        self.assertEqual(cleared.status_code, 200, cleared.get_data(as_text=True))
+        self.assertEqual(cleared.get_json()["message_key"], "success_activity_cleared")
+        self.assertEqual(self.patient["client"].get(
+            f"/api/patients/{self.pid}/activity").get_json()["activity"], [])
+
     def test_medication_scheduler_dedupe_stop_and_missed(self):
         now = datetime.now(timezone.utc)
         soon = (now - timedelta(minutes=1)).strftime("%H:%M")
