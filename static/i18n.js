@@ -50,6 +50,7 @@
       no_contacts: 'No contacts added.', no_family_requests: 'No family requests.',
       no_activity: 'No activity yet.', no_requests: 'No requests yet',
       taken: 'Taken', due: 'Due', missed: 'Missed', snoozed: 'Snoozed',
+      taken_today: 'Taken today', new_messages: 'New messages',
       scheduled: 'Scheduled', seen: 'Seen', verified: 'Verified', unverified: 'Unverified',
 
       med_name: 'Medicine name', dosage: 'Dose', description: 'Description / purpose',
@@ -175,6 +176,7 @@
       no_contacts: 'কোনো যোগাযোগ যোগ করা হয়নি।', no_family_requests: 'কোনো পারিবারিক অনুরোধ নেই।',
       no_activity: 'এখনো কোনো কার্যকলাপ নেই।', no_requests: 'কোনো অনুরোধ নেই',
       taken: 'খাওয়া হয়েছে', due: 'সময় হয়েছে', missed: 'মিস হয়েছে', snoozed: 'পরে',
+      taken_today: 'আজ খাওয়া হয়েছে', new_messages: 'নতুন বার্তা',
       scheduled: 'নির্ধারিত', seen: 'দেখা হয়েছে', verified: 'যাচাইকৃত', unverified: 'অযাচাইকৃত',
 
       med_name: 'ওষুধের নাম', dosage: 'মাত্রা', description: 'বিবরণ / উদ্দেশ্য',
@@ -300,6 +302,7 @@
       no_contacts: 'कोई संपर्क नहीं जोड़ा गया।', no_family_requests: 'कोई परिवार अनुरोध नहीं है।',
       no_activity: 'अभी कोई गतिविधि नहीं है।', no_requests: 'कोई अनुरोध नहीं',
       taken: 'ली गई', due: 'समय हो गया', missed: 'छूट गई', snoozed: 'स्थगित',
+      taken_today: 'आज ली गईं', new_messages: 'नए संदेश',
       scheduled: 'निर्धारित', seen: 'देखा गया', verified: 'सत्यापित', unverified: 'असत्यापित',
 
       med_name: 'दवा का नाम', dosage: 'खुराक', description: 'विवरण / उद्देश्य',
